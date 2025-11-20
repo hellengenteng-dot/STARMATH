@@ -1,0 +1,3876 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Math - Game Edukasi</title>
+    <style>
+        /* CSS yang sudah ada tetap sama */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, rgba(26, 42, 108, 0.7), rgba(178, 31, 31, 0.7), rgba(253, 187, 45, 0.7)), 
+                        url('https://img.pikbest.com/backgrounds/20200427/aesthetic-and-simple-universe-starry-sky-planet-composite-background_2754906.jpg!bwr800');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        /* STYLE UNTUK TOMBOL MUSIK */
+        .music-controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .music-controls button {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: 2px solid #ffcc00;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .music-controls button:hover {
+            background: rgba(255, 204, 0, 0.3);
+            transform: scale(1.05);
+        }
+
+        .music-controls button.muted {
+            background: rgba(255, 0, 0, 0.3);
+            border-color: #ff0000;
+        }
+        
+        /* Intro Screen Styles */
+        .intro-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .game-title {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            color: #ffcc00;
+            animation: titleBounce 2s ease-in-out infinite;
+        }
+        
+        .game-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            max-width: 600px;
+        }
+        
+        .menu-buttons {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .menu-btn {
+            padding: 18px 40px;
+            font-size: 1.5rem;
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            min-width: 250px;
+        }
+        
+        .astronomy-btn {
+            background: linear-gradient(to right, #3498db, #2980b9);
+        }
+
+        .history-btn {
+            background: linear-gradient(to right, #9b59b6, #8e44ad);
+        }
+        
+        .menu-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        
+        .how-to-play {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            text-align: left;
+            margin-top: 20px;
+        }
+        
+        .how-to-play h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ffcc00;
+            text-align: center;
+        }
+        
+        .instructions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .instruction-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .instruction-item:hover {
+            transform: translateY(-5px);
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+        
+        .instruction-item h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #3498db;
+            display: flex;
+            align-items: center;
+        }
+        
+        .instruction-item h3::before {
+            content: "✓";
+            margin-right: 10px;
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        
+        .instruction-item p {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        /* Avatar Selection Styles */
+        .avatar-selection {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .avatar-selection h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ffcc00;
+        }
+        
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .avatar-option {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+        
+        .avatar-option:hover {
+            transform: scale(1.05);
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .avatar-option.selected {
+            border-color: #ffcc00;
+            background-color: rgba(255, 204, 0, 0.2);
+        }
+        
+        .avatar-image {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            background-size: cover;
+            background-position: center;
+            border: 3px solid #3498db;
+        }
+         .avatar-name {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        
+        /* Game Container Styles */
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            position: relative;
+            display: none; /* Sembunyikan game container secara default */
+        }
+        
+        .level-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(255, 215, 0, 0.8);
+            color: #1a2a6c;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .level-indicator:hover {
+            background-color: #ffcc00;
+            transform: scale(1.05);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            color: #ffcc00;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .info-box {
+            flex: 1;
+            padding: 10px;
+        }
+        
+        .info-box h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: #ffcc00;
+        }
+        
+        .info-box p {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .timer-box {
+            background-color: rgba(231, 76, 60, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .timer-box h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: #ffcc00;
+        }
+        
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e74c3c;
+            text-shadow: 0 0 10px rgba(231, 76, 60, 0.7);
+        }
+        
+        .timer.warning {
+            color: #f39c12;
+            animation: pulse 1s infinite;
+        }
+        
+        .timer.danger {
+            color: #e74c3c;
+            animation: pulse 0.5s infinite;
+        }
+        
+        .pause-btn {
+            background-color: #f39c12;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-left: 10px;
+        }
+        
+        .pause-btn:hover {
+            background-color: #e67e22;
+            transform: scale(1.05);
+        }
+        
+        .level-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background-color: rgba(255, 215, 0, 0.2);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        .level-box {
+            flex: 1;
+            padding: 10px;
+        }
+        
+        .level-box h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: #ffcc00;
+        }
+        
+        .level-box p {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .teams {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        
+        .team {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 45%;
+        }
+        
+        .team h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+        
+        .team-1 h2 {
+            background-color: #3498db;
+        }
+        
+        .team-2 h2 {
+            background-color: #e74c3c;
+        }
+        
+        .team-player {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 5px 0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .team-1 .team-player {
+            background-color: #3498db;
+            border: 3px solid #2980b9;
+        }
+        
+        .team-2 .team-player {
+            background-color: #e74c3c;
+            border: 3px solid #c0392b;
+        }
+        
+        .rope-area {
+            position: relative;
+            width: 100%;
+            height: 100px;
+            margin: 20px 0;
+        }
+        
+        .rope {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 12px;
+            background: linear-gradient(to bottom, #8B4513, #654321, #8B4513);
+            transform: translateY(-50%);
+            z-index: 1;
+            transition: transform 0.5s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            border-radius: 5px;
+        }
+        
+        .rope::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 5px,
+                rgba(255,255,255,0.2) 5px,
+                rgba(255,255,255,0.2) 10px
+            );
+            border-radius: 5px;
+        }
+        
+        .rope-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 25px;
+            height: 25px;
+            background-color: white;
+            border: 4px solid #8B4513;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+        
+        .marker {
+            position: absolute;
+            top: 50%;
+            width: 5px;
+            height: 30px;
+            background-color: white;
+            transform: translateY(-50%);
+        }
+        
+        .marker-left {
+            left: 25%;
+        }
+        
+        .marker-right {
+            right: 25%;
+        }
+        
+        .flag {
+            position: absolute;
+            top: 50%;
+            width: 40px;
+            height: 30px;
+            transform: translateY(-50%);
+            transition: left 0.5s ease;
+            z-index: 3;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.5));
+        }
+        
+        .flag-left {
+            background-color: #3498db;
+            clip-path: polygon(0 0, 100% 50%, 0 100%);
+            left: 50%;
+        }
+        
+        .flag-right {
+            background-color: #e74c3c;
+            clip-path: polygon(100% 0, 0 50%, 100% 100%);
+            right: 50%;
+        }
+        
+        .question-area {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .question {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .answer-input {
+            width: 200px;
+            padding: 12px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: none;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background-color: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .submit-btn {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .submit-btn:hover {
+            background-color: #27ae60;
+            transform: scale(1.05);
+        }
+        
+        .next-btn {
+            background-color: #f39c12;
+            color: white;
+            display: none; /* Sembunyikan tombol next karena tidak diperlukan lagi */
+        }
+        
+        .next-btn:hover {
+            background-color: #e67e22;
+            transform: scale(1.05);
+        }
+        
+        /* TOMBOL LEVEL BERIKUTNYA YANG DIPERBAIKI */
+        .next-level-btn {
+            background-color: #9b59b6;
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            display: none; /* Sembunyikan secara default */
+        }
+        
+        .next-level-btn:hover {
+            background-color: #8e44ad;
+            transform: scale(1.05);
+        }
+        
+        .next-level-btn:disabled {
+            background-color: #7f8c8d;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .reset-btn {
+            background-color: #e74c3c;
+            color: white;
+            display: none; /* Sembunyikan tombol reset secara default */
+        }
+        
+        .reset-btn:hover {
+            background-color: #c0392b;
+            transform: scale(1.05);
+        }
+        
+        .try-again-btn {
+            background-color: #3498db;
+            color: white;
+            font-size: 1.5rem;
+            padding: 15px 30px;
+            margin-top: 20px;
+        }
+        
+        .try-again-btn:hover {
+            background-color: #2980b9;
+            transform: scale(1.05);
+        }
+        
+        .continue-btn {
+            background-color: #9b59b6;
+            color: white;
+            font-size: 1.5rem;
+            padding: 15px 30px;
+            margin-top: 20px;
+        }
+        
+        .continue-btn:hover {
+            background-color: #8e44ad;
+            transform: scale(1.05);
+        }
+        
+        .back-btn {
+            background-color: #7f8c8d;
+            color: white;
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            margin-top: 20px;
+        }
+        
+        .back-btn:hover {
+            background-color: #6c7a7d;
+            transform: scale(1.05);
+        }
+        
+        .start-game-btn {
+            background-color: #2ecc71;
+            color: white;
+            font-size: 1.5rem;
+            padding: 15px 30px;
+            margin-top: 20px;
+        }
+        
+        .start-game-btn:hover {
+            background-color: #27ae60;
+            transform: scale(1.05);
+        }
+        
+        .result {
+            font-size: 1.5rem;
+            margin-top: 15px;
+            min-height: 30px;
+            font-weight: bold;
+        }
+        
+        .correct {
+            color: #2ecc71;
+        }
+        
+        .incorrect {
+            color: #e74c3c;
+        }
+        
+        .win-message {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .level-complete {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: rgba(46, 204, 113, 0.7);
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .team-1-win {
+            background-color: rgba(52, 152, 219, 0.7);
+            color: white;
+        }
+        
+        .team-2-win {
+            background-color: rgba(231, 76, 60, 0.7);
+            color: white;
+        }
+        
+        .game-over-message {
+            background-color: rgba(231, 76, 60, 0.7);
+            color: white;
+        }
+        
+        /* Modal hasil game */
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .result-modal-content {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: modalAppear 0.5s ease-out;
+        }
+        
+        @keyframes modalAppear {
+            0% { transform: scale(0.7); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .result-icon {
+            font-size: 8rem;
+            margin-bottom: 20px;
+            animation: iconBounce 1s ease-in-out;
+        }
+        
+        @keyframes iconBounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-30px);}
+            60% {transform: translateY(-15px);}
+        }
+        
+        .success-icon {
+            color: #2ecc71;
+        }
+        
+        .fail-icon {
+            color: #e74c3c;
+        }
+        
+        .result-text {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .result-subtext {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .level-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .level-modal-content {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .level-modal h2 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #ffcc00;
+        }
+        
+        .level-list {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .level-item {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 15px 5px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .level-item:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+        
+        .level-item.current {
+            background-color: #ffcc00;
+            color: #1a2a6c;
+            box-shadow: 0 0 15px #ffcc00;
+        }
+        
+        .level-item.completed {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .close-modal {
+            background-color: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            background-color: #c0392b;
+            transform: scale(1.05);
+        }
+        
+        /* Overlay pause */
+        .pause-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .pause-message {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            animation: modalAppear 0.5s ease-out;
+        }
+        
+        .pause-message h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #ffcc00;
+        }
+        
+        .pause-message p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+        
+        /* Efek damage seperti FPS */
+        .damage-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 0, 0, 0.3);
+            z-index: 9999;
+            pointer-events: none;
+            opacity: 0;
+        }
+        
+        .damage-animation {
+            animation: damageFlash 0.5s ease-out;
+        }
+        
+        @keyframes damageFlash {
+            0% { opacity: 0.7; }
+            50% { opacity: 0.4; }
+            100% { opacity: 0; }
+        }
+        
+        /* Efek darah */
+        .blood-effect {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(139,0,0,0.8) 0%, rgba(139,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 9998;
+        }
+        
+        .blood-animation {
+            animation: bloodSplash 0.8s ease-out;
+        }
+        
+        @keyframes bloodSplash {
+            0% { 
+                opacity: 0.8;
+                transform: scale(0.5);
+            }
+            50% { 
+                opacity: 0.6;
+                transform: scale(1.2);
+            }
+            100% { 
+                opacity: 0;
+                transform: scale(1.5);
+            }
+        }
+        
+        /* Efek getar */
+        .shake-effect {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        /* Animasi tarik tambang yang lebih hidup */
+        .team-1-pulling {
+            animation: team1Pull 0.8s ease-in-out;
+        }
+        
+        .team-2-pulling {
+            animation: team2Pull 0.8s ease-in-out;
+        }
+        
+        @keyframes team1Pull {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(10px); }
+            50% { transform: translateX(0); }
+            75% { transform: translateX(5px); }
+            100% { transform: translateX(0); }
+        }
+        
+        @keyframes team2Pull {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(0); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+        
+        /* Animasi tali bergerak - DIPERBAIKI */
+        .rope-pull-left {
+            animation: ropePullLeft 0.8s ease-in-out;
+        }
+        
+        .rope-pull-right {
+            animation: ropePullRight 0.8s ease-in-out;
+        }
+        
+        @keyframes ropePullLeft {
+            0% { transform: translateY(-50%); }
+            25% { transform: translateY(-50%) translateX(-10px); }
+            50% { transform: translateY(-50%) translateX(0); }
+            75% { transform: translateY(-50%) translateX(-5px); }
+            100% { transform: translateY(-50%); }
+        }
+        
+        @keyframes ropePullRight {
+            0% { transform: translateY(-50%); }
+            25% { transform: translateY(-50%) translateX(10px); }
+            50% { transform: translateY(-50%) translateX(0); }
+            75% { transform: translateY(-50%) translateX(5px); }
+            100% { transform: translateY(-50%); }
+        }
+        
+        /* Animasi pemain menarik - DIPERBAIKI */
+        .player-pulling {
+            animation: playerPull 0.8s ease-in-out;
+        }
+        
+        @keyframes playerPull {
+            0% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-8px) rotate(-5deg); }
+            50% { transform: translateY(0) rotate(0deg); }
+            75% { transform: translateY(-4px) rotate(-2deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        
+        /* Efek tarikan yang lebih jelas */
+        .tug-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 4;
+            opacity: 0;
+        }
+        
+        .tug-left {
+            background: linear-gradient(to right, rgba(52, 152, 219, 0.3), transparent);
+        }
+        
+        .tug-right {
+            background: linear-gradient(to left, rgba(231, 76, 60, 0.3), transparent);
+        }
+        
+        .tug-animation {
+            animation: tugFlash 0.8s ease-out;
+        }
+        
+        @keyframes tugFlash {
+            0% { opacity: 0.7; }
+            50% { opacity: 0.3; }
+            100% { opacity: 0; }
+        }
+        
+        /* Styles untuk halaman astronomi */
+        .astronomy-container {
+            max-width: 1200px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: none; /* Sembunyikan secara default */
+        }
+        
+        .astronomy-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            border-bottom: 2px solid #1a5fb4;
+            position: relative;
+        }
+        
+        .astronomy-title {
+            color: #1a5fb4;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(26, 95, 180, 0.5);
+        }
+        
+        .astronomy-subtitle {
+            font-size: 1.2rem;
+            color: #87ceeb;
+        }
+        
+        .toggle-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .toggle-label {
+            font-size: 0.9rem;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #1a5fb4;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: #ff9800;
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: rgba(26, 95, 180, 0.7);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            background: rgba(26, 95, 180, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn.active {
+            background: rgba(26, 95, 180, 1);
+            box-shadow: 0 0 10px rgba(26, 95, 180, 0.7);
+        }
+        
+        .constellation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .constellation-card {
+            background: rgba(16, 22, 58, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #2a3c6e;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .constellation-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .constellation-title {
+            color: #1a5fb4;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 1px solid #2a3c6e;
+            padding-bottom: 10px;
+        }
+        
+        .constellation-image {
+            width: 100%;
+            height: 250px;
+            margin: 15px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            background-color: #0f1535;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .constellation-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform 0.5s ease;
+        }
+        
+        .constellation-image:hover img {
+            transform: scale(1.05);
+        }
+        
+        .constellation-info {
+            margin-top: 15px;
+            font-size: 1rem;
+        }
+        
+        .constellation-info p {
+            margin-bottom: 10px;
+        }
+        
+        .highlight-box {
+            background: rgba(26, 95, 180, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 4px solid #1a5fb4;
+        }
+        
+        .stars-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .star-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .star-icon {
+            color: #ffeb3b;
+            font-size: 1.2rem;
+            animation: twinkle 3s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .more-info {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease;
+            margin-top: 15px;
+        }
+        
+        .more-info.active {
+            max-height: 500px;
+        }
+        
+        .toggle-info {
+            background: transparent;
+            color: #1a5fb4;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .toggle-info:hover {
+            background: rgba(26, 95, 180, 0.1);
+        }
+        
+        .toggle-info i {
+            transition: transform 0.3s ease;
+        }
+        
+        .toggle-info.active i {
+            transform: rotate(180deg);
+        }
+        
+        .astronomy-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            border-top: 1px solid #1a5fb4;
+            color: #87ceeb;
+            font-size: 0.9rem;
+        }
+        
+        /* STYLE BARU: Tips dan Cara Penyelesaian */
+        .solution-tips {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            text-align: left;
+            display: none;
+        }
+        
+        .solution-tips h3 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .solution-tips p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .solution-steps {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+        
+        .solution-steps li {
+            margin-bottom: 8px;
+        }
+        
+        .math-tips {
+            background-color: rgba(52, 152, 219, 0.2);
+            border-left: 4px solid #3498db;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+        }
+        
+        /* Timer countdown untuk jeda */
+        .countdown-timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffcc00;
+            margin-top: 10px;
+            text-align: center;
+            padding: 5px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+        }
+        
+        .back-btn {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: rgb(81, 243, 255);
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            margin-top: 20px;
+            border: 2px solid #000000;  /* Border emas */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);  /* Bayangan */
+        }
+        
+        /* STYLE BARU: History & Tips */
+        .history-container {
+            max-width: 1000px;
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+        
+        .history-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .history-title {
+            color: #ffcc00;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .history-subtitle {
+            font-size: 1.2rem;
+            color: #87ceeb;
+        }
+        
+        .history-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .history-tab {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .history-tab.active {
+            background: #9b59b6;
+            box-shadow: 0 0 10px rgba(155, 89, 182, 0.7);
+        }
+        
+        .history-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .history-content {
+            display: none;
+        }
+        
+        .history-content.active {
+            display: block;
+        }
+        
+        .game-history-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        
+        .game-history-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .game-history-info {
+            flex: 1;
+        }
+        
+        .game-history-title {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: #ffcc00;
+        }
+        
+        .game-history-details {
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+        
+        .continue-game-btn {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .continue-game-btn:hover {
+            background: #27ae60;
+            transform: scale(1.05);
+        }
+        
+        .no-history {
+            text-align: center;
+            padding: 40px;
+            color: #ccc;
+            font-style: italic;
+        }
+        
+        .tips-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .tip-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .tip-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .tip-card h3 {
+            color: #ffcc00;
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .tip-card p {
+            line-height: 1.5;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes fadeIn {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes titleBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            top: -10px;
+            opacity: 0;
+        }
+        
+        @media (max-width: 600px) {
+            .game-title {
+                font-size: 2.5rem;
+            }
+            
+            .game-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .menu-btn {
+                font-size: 1.3rem;
+                padding: 15px 30px;
+                min-width: 200px;
+            }
+            
+            .instructions {
+                grid-template-columns: 1fr;
+            }
+            
+            .teams {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .team {
+                width: 100%;
+                margin-bottom: 20px;
+            }
+            
+            .question {
+                font-size: 1.5rem;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .level-list {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .result-icon {
+                font-size: 6rem;
+            }
+            
+            .result-text {
+                font-size: 1.8rem;
+            }
+            
+            .result-subtext {
+                font-size: 1.3rem;
+            }
+            
+            .constellation-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .astronomy-title {
+                font-size: 2.2rem;
+            }
+            
+            .toggle-container {
+                position: static;
+                justify-content: center;
+                margin-top: 15px;
+            }
+            
+            .history-tabs {
+                flex-direction: column;
+            }
+            
+            .game-history-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .continue-game-btn {
+                margin-top: 10px;
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tombol kontrol musik -->
+    <div class="music-controls">
+        <button id="music-toggle">🎵 Musik</button>
+    </div>
+
+    <!-- Intro Screen -->
+    <div class="intro-screen" id="intro-screen">
+        <h1 class="game-title">Star Math</h1>
+        <p class="game-subtitle">   Petualangan Edukasi Matematika & Astronomi!</p>
+        
+        <div class="menu-buttons">
+            <button class="menu-btn" id="math-game-btn"> Zona Bermain </button>
+            <button class="menu-btn astronomy-btn" id="astronomy-btn">Zona Belajar</button>
+            <button class="menu-btn history-btn" id="history-btn">History/Tips</button>
+        </div>
+        
+        <div class="how-to-play">
+            <h2>Tentang Star Math</h2>
+            <div class="instructions">
+                <div class="instruction-item">
+                    <h3>zona bermain</h3>
+                    <p>Asah kemampuan matematika dengan menjawab soal-soal sambil bermain tarik tambang melawan tim komputer. Semakin banyak jawaban benar, semakin dekat kemenangan!</p>
+                </div>
+                <div class="instruction-item">
+                    <h3>zona belajar</h3>
+                    <p>Jelajahi keindahan langit malam dengan mempelajari berbagai rasi bintang, bintang utama, dan fakta menarik tentang astronomi.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Avatar Selection Screen -->
+    <div class="avatar-selection" id="avatar-selection">
+        <h2>Pilih Avatar Kamu</h2>
+        <div class="avatar-grid" id="avatar-grid">
+            <!-- Avatar options will be generated here -->
+        </div>
+        <button class="start-game-btn" id="start-game-btn">Mulai Game</button>
+        <button class="back-btn" id="back-btn-avatar">Kembali ke Menu</button>
+    </div>
+
+    <!-- Game Container -->
+    <div class="container" id="game-container">
+        <div class="level-indicator" id="level-indicator">Level 1</div>
+        
+        <h1>Star Math - Tarik Tambang</h1>
+        
+        <div class="timer-box">
+            <div>
+                <h3>Waktu Tersisa</h3>
+                <div class="timer" id="timer">01:00</div>
+            </div>
+            <button class="pause-btn" id="pause-btn">Jeda</button>
+        </div>
+        
+        <div class="level-info">
+            <div class="level-box">
+                <h3>Level Saat Ini</h3>
+                <p id="current-level">1</p>
+            </div>
+            <div class="level-box">
+                <h3>Jenis Soal</h3>
+                <p id="question-type">Penjumlahan & Pengurangan</p>
+            </div>
+        </div>
+        
+        <div class="game-info">
+            <div class="info-box">
+                <h3>Skor Tim Biru</h3>
+                <p id="score-team-1">0</p>
+            </div>
+            <div class="info-box">
+                <h3>Pertanyaan</h3>
+                <p id="question-number">1/10</p>
+            </div>
+            <div class="info-box">
+                <h3>Skor Tim Merah</h3>
+                <p id="score-team-2">0</p>
+            </div>
+        </div>
+        
+        <div class="game-area">
+            <div class="teams">
+                <div class="team team-1">
+                    <h2>Tim Biru</h2>
+                    <div class="team-player" id="player-avatar"></div>
+                </div>
+                
+                <div class="rope-area">
+                    <div class="tug-effect tug-left" id="tug-left"></div>
+                    <div class="tug-effect tug-right" id="tug-right"></div>
+                    <div class="rope" id="rope"></div>
+                    <div class="rope-center"></div>
+                    <div class="marker marker-left"></div>
+                    <div class="marker marker-right"></div>
+                    <div class="flag flag-left" id="flag"></div>
+                </div>
+                
+                <div class="team team-2">
+                    <h2>Tim Merah</h2>
+                    <div class="team-player">AI</div>
+                </div>
+            </div>
+            
+            <div class="question-area">
+                <div class="question" id="question-text">5 + 3 = ?</div>
+                <input type="number" class="answer-input" id="answer-input" placeholder="Jawaban">
+                <div class="buttons">
+                    <button class="submit-btn" id="submit-btn">Submit</button>
+                    <button class="next-btn" id="next-btn" disabled>Pertanyaan Berikutnya</button>
+                    <!-- TOMBOL LEVEL BERIKUTNYA YANG DIPERBAIKI -->
+                    <button class="next-level-btn" id="next-level-btn">Level Berikutnya</button>
+                    <button class="reset-btn" id="reset-btn">Main Lagi</button>
+                    <button class="back-btn" id="back-btn-game">Kembali ke Menu</button>
+                </div>
+                <div class="result" id="result"></div>
+                
+                <!-- ELEMEN BARU: Tips dan Cara Penyelesaian -->
+                <div class="solution-tips" id="solution-tips">
+                    <h3>Tips & Cara Penyelesaian</h3>
+                    <div id="solution-content"></div>
+                    <!-- Timer countdown untuk jeda -->
+                    <div class="countdown-timer" id="countdown-timer" style="display: none;">
+                        Pertanyaan berikutnya dalam: <span id="countdown">10</span> detik
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="win-message" class="win-message" style="display: none;"></div>
+        <div id="level-complete" class="level-complete" style="display: none;"></div>
+    </div>
+
+    <!-- Astronomy Container -->
+    <div class="astronomy-container" id="astronomy-container">
+        <header class="astronomy-header">
+            <h1 class="astronomy-title">Star Math - Panduan Rasi Bintang</h1>
+            <p class="astronomy-subtitle">Jelajahi keindahan dan misteri langit malam</p>
+            
+            <div class="toggle-container">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="modeToggle">
+                </label>
+            </div>
+        </header>
+        
+        <div class="controls">
+            <button class="btn active" data-season="all">Semua Musim</button>
+            <button class="btn" data-season="spring">Musim Semi</button>
+            <button class="btn" data-season="summer">Musim Panas</button>
+            <button class="btn" data-season="autumn">Musim Gugur</button>
+            <button class="btn" data-season="winter">Musim Dingin</button>
+            <button class="btn" data-season="zodiac">Zodiak</button>
+        </div>
+        
+        <div class="constellation-grid">
+            <!-- Ursa Major -->
+            <div class="constellation-card" data-season="spring">
+                <h2 class="constellation-title">Ursa Major</h2>
+                <div class="constellation-image">
+                    <img src="https://media.istockphoto.com/vectors/ursa-major-constellation-vector-illustration-with-the-names-of-basic-vector-id1256759780?k=20&m=1256759780&s=170667a&w=0&h=P96rF6MmO-VwLT9oiuWSRp9qDVCmazcM8row9hcypew=" alt="Rasi Bintang Ursa Major">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Beruang Besar, The Big Dipper (Biduk)</p>
+                    <p><strong>Keterangan:</strong> Ursa Major adalah salah satu rasi bintang paling terkenal di belahan bumi utara. Tujuh bintang utamanya membentuk pola yang dikenal sebagai Biduk atau Gayung.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Dubhe</div>
+                            <div class="star-item"><span class="star-icon">★</span> Merak</div>
+                            <div class="star-item"><span class="star-icon">★</span> Phecda</div>
+                            <div class="star-item"><span class="star-icon">★</span> Megrez</div>
+                            <div class="star-item"><span class="star-icon">★</span> Alioth</div>
+                            <div class="star-item"><span class="star-icon">★</span> Mizar</div>
+                            <div class="star-item"><span class="star-icon">★</span> Alkaid</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Fakta Menarik:</strong> Bintang Mizar memiliki bintang pendamping bernama Alcor yang dapat dilihat dengan mata telanjang pada kondisi langit yang gelap.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Ursa Major mewakili Callisto, seorang nimfa yang diubah menjadi beruang oleh Hera dan kemudian ditempatkan di langit oleh Zeus.</p>
+                        <p><strong>Posisi:</strong> Terletak di belahan langit utara, Ursa Major dapat dilihat sepanjang tahun dari sebagian besar lokasi di belahan bumi utara.</p>
+                        <p><strong>Objek Menarik:</strong> Selain bintang-bintang utamanya, Ursa Major juga berisi beberapa galaksi yang dapat diamati dengan teleskop, termasuk M81 dan M82.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Orion -->
+            <div class="constellation-card" data-season="winter">
+                <h2 class="constellation-title">Orion</h2>
+                <div class="constellation-image">
+                    <img src="https://www.pasundanekspres.co/wp-content/uploads/2023/04/Screenshot-2023-04-04-150722.png" alt="Rasi Bintang Orion">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Sang Pemburu</p>
+                    <p><strong>Keterangan:</strong> Orion adalah rasi bintang yang mudah dikenali dan terletak di khatulistiwa langit. Rasi ini mewakili seorang pemburu dalam mitologi Yunani.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Betelgeuse</div>
+                            <div class="star-item"><span class="star-icon">★</span> Rigel</div>
+                            <div class="star-item"><span class="star-icon">★</span> Bellatrix</div>
+                            <div class="star-item"><span class="star-icon">★</span> Saiph</div>
+                            <div class="star-item"><span class="star-icon">★</span> Alnitak</div>
+                            <div class="star-item"><span class="star-icon">★</span> Alnilam</div>
+                            <div class="star-item"><span class="star-icon">★</span> Mintaka</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Fakta Menarik:</strong> Nebula Orion (M42) adalah daerah pembentuk bintang yang dapat dilihat dengan mata telanjang sebagai titik kabur di pedang Orion.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Orion adalah seorang pemburu perkasa yang akhirnya ditempatkan di antara bintang-bintang setelah kematiannya.</p>
+                        <p><strong>Posisi:</strong> Orion terletak di khatulistiwa langit, sehingga dapat dilihat dari seluruh dunia pada waktu yang berbeda sepanjang tahun.</p>
+                        <p><strong>Objek Menarik:</strong> Selain Nebula Orion, rasi ini juga berisi Nebula Kepala Kuda (Horsehead Nebula) dan Nebula Api (Flame Nebula).</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Cassiopeia -->
+            <div class="constellation-card" data-season="autumn">
+                <h2 class="constellation-title">Cassiopeia</h2>
+                <div class="constellation-image">
+                    <img src="https://media.indozone.id/crop/400x0/smart/photo/indizone/2020/01/28/PjsO0R/t_5e3007ada3db0.jpg" alt="Rasi Bintang Cassiopeia">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Ratu Etiopia</p>
+                    <p><strong>Keterangan:</strong> Cassiopeia adalah rasi bintang di belahan utara yang mudah dikenali karena bentuknya yang menyerupai huruf "W" atau "M".</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Schedar</div>
+                            <div class="star-item"><span class="star-icon">★</span> Caph</div>
+                            <div class="star-item"><span class="star-icon">★</span> Gamma Cassiopeiae</div>
+                            <div class="star-item"><span class="star-icon">★</span> Ruchbah</div>
+                            <div class="star-item"><span class="star-icon">★</span> Segin</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Fakta Menarik:</strong> Dalam mitologi Yunani, Cassiopeia adalah ratu yang sombong yang dihukum oleh dewa laut Poseidon untuk berputar-putar di langit selamanya.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Cassiopeia adalah ratu Etiopia dalam mitologi Yunani yang membanggakan kecantikannya dan mengklaim lebih cantik dari para Nereid, yang membuat marah Poseidon.</p>
+                        <p><strong>Posisi:</strong> Cassiopeia terletak di belahan langit utara dan dapat dilihat sepanjang tahun dari lokasi di atas garis lintang 34°N.</p>
+                        <p><strong>Objek Menarik:</strong> Cassiopeia berisi beberapa gugus bintang terbuka yang menarik, termasuk M52 dan M103, serta sisa-sisa supernova Cassiopeia A.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Aries -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Aries</h2>
+                <div class="constellation-image">
+                    <img src="https://tse3.mm.bing.net/th/id/OIP.e3Ry52sRPFtHG3UPdOizogHaFO?pid=Api&P=0&h=180" alt="Rasi Bintang Aries">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Domba Jantan</p>
+                    <p><strong>Keterangan:</strong> Aries adalah rasi bintang zodiak pertama dan terletak di belahan langit utara. Rasi ini mewakili domba jantan dalam mitologi Yunani.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Hamal</div>
+                            <div class="star-item"><span class="star-icon">★</span> Sheratan</div>
+                            <div class="star-item"><span class="star-icon">★</span> Mesarthim</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Gugur hingga Musim Dingin</p>
+                    <p><strong>Fakta Menarik:</strong> Aries adalah salah satu rasi bintang tertua yang dikenal, dengan referensi yang berasal dari zaman Babilonia kuno.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Aries mewakili domba jantan dengan bulu emas yang menyelamatkan Phrixus dan Helle dari ibu tiri mereka yang jahat.</p>
+                        <p><strong>Posisi:</strong> Aries terletak di antara Pisces di barat dan Taurus di timur.</p>
+                        <p><strong>Objek Menarik:</strong> Meskipun tidak memiliki objek Messier, Aries berisi beberapa galaksi yang dapat diamati dengan teleskop besar.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Taurus -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Taurus</h2>
+                <div class="constellation-image">
+                    <img src="https://tse4.mm.bing.net/th/id/OIP.Vq4_2qv-_8d9EPZiPvSKsAHaFP?pid=Api&P=0&h=180" alt="Rasi Bintang Taurus">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Banteng</p>
+                    <p><strong>Keterangan:</strong> Taurus adalah rasi bintang zodiak yang mudah dikenali karena bentuknya yang menyerupai kepala banteng dengan tanduk yang panjang.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Aldebaran</div>
+                            <div class="star-item"><span class="star-icon">★</span> Elnath</div>
+                            <div class="star-item"><span class="star-icon">★</span> Alcyone</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Gugur hingga Musim Dingin</p>
+                    <p><strong>Fakta Menarik:</strong> Taurus berisi dua gugus bintang terbuka yang terkenal: Pleiades (Tujuh Saudari) dan Hyades.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Taurus mewakili Zeus yang menyamar sebagai banteng putih untuk menculik Europa, putri raja Phoenicia.</p>
+                        <p><strong>Posisi:</strong> Taurus terletak di antara Aries di barat dan Gemini di timur.</p>
+                        <p><strong>Objek Menarik:</strong> Selain Pleiades dan Hyades, Taurus juga berisi Nebula Kepiting (Crab Nebula), sisa-sisa supernova yang diamati pada tahun 1054.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Gemini -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Gemini</h2>
+                <div class="constellation-image">
+                    <img src="https://tse2.mm.bing.net/th/id/OIP.vez_VHJCPu8Hsd1V3xzcuwHaEU?pid=Api&P=0&h=180" alt="Rasi Bintang Gemini">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Kembar</p>
+                    <p><strong>Keterangan:</strong> Gemini adalah rasi bintang zodiak yang mewakili dua saudara kembar dalam mitologi Yunani. Rasi ini mudah dikenali karena dua bintang terangnya yang berdekatan.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Castor</div>
+                            <div class="star-item"><span class="star-icon">★</span> Pollux</div>
+                            <div class="star-item"><span class="star-icon">★</span> Alhena</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Dingin hingga Musim Semi</p>
+                    <p><strong>Fakta Menarik:</strong> Pollux adalah bintang raksasa oranye yang lebih terang dan lebih besar dari Castor, yang sebenarnya adalah sistem bintang ganda.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Gemini mewakili Castor dan Pollux, saudara kembar yang merupakan putra Zeus. Mereka dikenal sebagai Dioscuri.</p>
+                        <p><strong>Posisi:</strong> Gemini terletak di antara Taurus di barat dan Cancer di timur.</p>
+                        <p><strong>Objek Menarik:</strong> Gemini berisi beberapa gugus bintang terbuka, termasuk M35 yang dapat dilihat dengan mata telanjang pada kondisi langit yang gelap.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Cancer -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Cancer</h2>
+                <div class="constellation-image">
+                    <img src="https://tse2.mm.bing.net/th/id/OIP.bs_1pKH_s2iaARmy9s9AogHaFO?pid=Api&P=0&h=180" alt="Rasi Bintang Cancer">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Kepiting</p>
+                    <p><strong>Keterangan:</strong> Cancer adalah rasi bintang zodiak yang paling redup di antara semua zodiak. Rasi ini mewakili kepiting dalam mitologi Yunani.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Acubens</div>
+                            <div class="star-item"><span class="star-icon">★</span> Tarf</div>
+                            <div class="star-item"><span class="star-icon">★</span> Asellus Australis</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Dingin hingga Musim Semi</p>
+                    <p><strong>Fakta Menarik:</strong> Cancer berisi gugus bintang terbuka Praesepe (M44), juga dikenal sebagai "Sarang Lebah", yang dapat dilihat dengan mata telanjang sebagai bercak kabur.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Cancer mewakili kepiting yang dikirim oleh Hera untuk mengganggu Hercules selama pertempurannya dengan Hydra.</p>
+                        <p><strong>Posisi:</strong> Cancer terletak di antara Gemini di barat dan Leo di timur.</p>
+                        <p><strong>Objek Menarik:</strong> Selain M44, Cancer juga berisi gugus bintang terbuka M67, salah satu gugus bintang tertua yang diketahui.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Leo -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Leo</h2>
+                <div class="constellation-image">
+                    <img src="https://tse4.mm.bing.net/th/id/OIP.JXt-Vpjgh-AbeLj8Plir0gHaHa?pid=Api&P=0&h=180" alt="Rasi Bintang Leo">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Singa</p>
+                    <p><strong>Keterangan:</strong> Leo adalah rasi bintang zodiak yang mudah dikenali karena bentuknya yang menyerupai singa. Rasi ini adalah salah satu zodiak yang paling mencolok di langit.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Regulus</div>
+                            <div class="star-item"><span class="star-icon">★</span> Denebola</div>
+                            <div class="star-item"><span class="star-icon">★</span> Algieba</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Semi</p>
+                    <p><strong>Fakta Menarik:</strong> Regulus adalah salah satu bintang paling terang di langit malam dan terletak sangat dekat dengan ekliptika, sehingga sering ditutupi oleh bulan.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Leo mewakili Nemean Lion, hewan buas yang dibunuh oleh Hercules sebagai salah satu dari dua belas tugasnya.</p>
+                        <p><strong>Posisi:</strong> Leo terletak di antara Cancer di barat dan Virgo di timur.</p>
+                        <p><strong>Objek Menarik:</strong> Leo berisi beberapa galaksi yang menarik, termasuk Leo Triplet (M65, M66, dan NGC 3628) yang dapat diamati dengan teleskop kecil.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Virgo -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Virgo</h2>
+                <div class="constellation-image">
+                    <img src="https://tse1.mm.bing.net/th/id/OIP.PBNoa9j2ut7iSTNHdjvYpQHaEK?pid=Api&P=0&h=180" alt="Rasi Bintang Virgo">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Perawan</p>
+                    <p><strong>Keterangan:</strong> Virgo adalah rasi bintang zodiak terbesar dan kedua terbesar di seluruh langit. Rasi ini mewakili seorang perawan dalam berbagai mitologi.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Spica</div>
+                            <div class="star-item"><span class="star-icon">★</span> Porrima</div>
+                            <div class="star-item"><span class="star-icon">★</span> Vindemiatrix</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Semi hingga Musim Panas</p>
+                    <p><strong>Fakta Menarik:</strong> Virgo berisi gugus galaksi Virgo, yang merupakan pusat dari Supergugus Virgo, struktur terbesar di alam semesta lokal kita.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Virgo sering dikaitkan dengan Demeter, dewi panen, atau Astraea, dewi keadilan.</p>
+                        <p><strong>Posisi:</strong> Virgo terletak di antara Leo di barat dan Libra di timur.</p>
+                        <p><strong>Objek Menarik:</strong> Virgo berisi banyak galaksi terang, termasuk M49, M58, M59, M60, M84, M86, M87, dan M90, yang semuanya dapat diamati dengan teleskop kecil.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Libra -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Libra</h2>
+                <div class="constellation-image">
+                    <img src="https://tse1.mm.bing.net/th/id/OIP.vWYA5FqFqX9kCSMRiXkztwHaHa?pid=Api&P=0&h=180" alt="Rasi Bintang Libra">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Timbangan</p>
+                    <p><strong>Keterangan:</strong> Libra adalah satu-satunya rasi bintang zodiak yang mewakili objek mati, bukan makhluk hidup. Rasi ini mewakili timbangan keadilan.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Zubeneschamali</div>
+                            <div class="star-item"><span class="star-icon">★</span> Zubenelgenubi</div>
+                            <div class="star-item"><span class="star-icon">★</span> Zubenelakrab</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Semi hingga Musim Panas</p>
+                    <p><strong>Fakta Menarik:</strong> Nama-nama bintang utama Libra berasal dari bahasa Arab yang berarti "cakar utara" dan "cakar selatan", mencerminkan asalnya sebagai bagian dari Scorpius.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Libra mewakili timbangan yang dipegang oleh Astraea, dewi keadilan, yang juga dikaitkan dengan rasi bintang Virgo.</p>
+                        <p><strong>Posisi:</strong> Libra terletak di antara Virgo di barat dan Scorpius di timur.</p>
+                        <p><strong>Objek Menarik:</strong> Libra berisi beberapa bintang ganda yang menarik, termasuk Beta Librae (Zubeneschamali) yang memiliki warna hijau yang tidak biasa.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Scorpius -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Scorpius</h2>
+                <div class="constellation-image">
+                    <img src="https://asset-2.tstatic.net/jogja/foto/bank/images/RAMALAN-ZODIAK-Scorpio-Hari-Ini-dan-Besok-Sabtu-5-Oktober-2024.jpg" alt="Rasi Bintang Scorpius">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Kalajengking</p>
+                    <p><strong>Keterangan:</strong> Scorpius adalah rasi bintang zodiak yang mudah dikenali karena bentuknya yang menyerupai kalajengking. Rasi ini adalah salah satu yang paling mencolok di langit malam.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Antares</div>
+                            <div class="star-item"><span class="star-icon">★</span> Shaula</div>
+                            <div class="star-item"><span class="star-icon">★</span> Sargas</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Panas</p>
+                    <p><strong>Fakta Menarik:</strong> Antares adalah bintang super raksasa merah yang sangat besar - jika ditempatkan di pusat tata surya kita, permukaannya akan melampaui orbit Mars.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Scorpius mewakili kalajengking yang dikirim oleh Gaia untuk membunuh Orion, menjelaskan mengapa kedua rasi ini tidak pernah terlihat bersamaan di langit.</p>
+                        <p><strong>Posisi:</strong> Scorpius terletak di antara Libra di barat dan Sagittarius di timur.</p>
+                        <p><strong>Objek Menarik:</strong> Scorpius berisi banyak gugus bintang terbuka dan globular, termasuk M4 dan M6 (Butterfly Cluster), serta M7 (Ptolemy's Cluster).</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Sagittarius -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Sagittarius</h2>
+                <div class="constellation-image">
+                    <img src="https://tse2.mm.bing.net/th/id/OIP.06g83bASIThQst9-o9cqaQHaHa?pid=Api&P=0&h=180" alt="Rasi Bintang Sagittarius">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Pemanah</p>
+                    <p><strong>Keterangan:</strong> Sagittarius adalah rasi bintang zodiak yang mewakili seorang centaur (makhluk setengah manusia setengah kuda) yang sedang memanah. Rasi ini terletak di arah pusat galaksi Bima Sakti.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Kaus Australis</div>
+                            <div class="star-item"><span class="star-icon">★</span> Nunki</div>
+                            <div class="star-item"><span class="star-icon">★</span> Ascella</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Panas</p>
+                    <p><strong>Fakta Menarik:</strong> Sagittarius berisi banyak objek langit dalam yang menarik karena terletak di arah pusat galaksi kita, termasuk beberapa nebula dan gugus bintang.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Sagittarius mewakili Chiron, centaur yang bijaksana dan guru banyak pahlawan Yunani, termasuk Hercules dan Achilles.</p>
+                        <p><strong>Posisi:</strong> Sagittarius terletak di antara Scorpius di barat dan Capricornus di timur.</p>
+                        <p><strong>Objek Menarik:</strong> Sagittarius berisi banyak objek Messier, termasuk M8 (Lagoon Nebula), M17 (Omega Nebula), M20 (Trifid Nebula), dan M22 (gugus bola terang).</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Capricornus -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Capricornus</h2>
+                <div class="constellation-image">
+                    <img src="https://tse4.mm.bing.net/th/id/OIP.w9-KOBwwQM2uJWPwMkttJAHaHa?pid=Api&P=0&h=180" alt="Rasi Bintang Capricornus">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Kambing Laut</p>
+                    <p><strong>Keterangan:</strong> Capricornus adalah rasi bintang zodiak yang mewakili makhluk mitologis setengah kambing setengah ikan. Rasi ini adalah salah satu zodiak tertua yang diketahui.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Deneb Algedi</div>
+                            <div class="star-item"><span class="star-icon">★</span> Dabih</div>
+                            <div class="star-item"><span class="star-icon">★</span> Nashira</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Panas hingga Musim Gugur</p>
+                    <p><strong>Fakta Menarik:</strong> Capricornus adalah rasi bintang terkecil di zodiak, tetapi memiliki sejarah yang kaya dalam berbagai budaya kuno.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Capricornus dikaitkan dengan Pan, dewa hutan, yang berubah menjadi kambing laut untuk melarikan diri dari monster Typhon.</p>
+                        <p><strong>Posisi:</strong> Capricornus terletak di antara Sagittarius di barat dan Aquarius di timur.</p>
+                        <p><strong>Objek Menarik:</strong> Capricornus berisi beberapa sistem bintang ganda yang menarik, termasuk Alpha Capricorni (Algedi) yang sebenarnya adalah dua pasang bintang ganda.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Aquarius -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Aquarius</h2>
+                <div class="constellation-image">
+                    <img src="https://cdn.shopify.com/s/files/1/0724/4637/8302/files/10_Fakta_Unik_Zodiak_Aquarius.webp?v=1713864927" alt="Rasi Bintang Aquarius">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Pembawa Air</p>
+                    <p><strong>Keterangan:</strong> Aquarius adalah rasi bintang zodiak yang mewakili seorang pembawa air. Rasi ini adalah salah satu zodiak tertua dan terbesar.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Sadalsuud</div>
+                            <div class="star-item"><span class="star-icon">★</span> Sadalmelik</div>
+                            <div class="star-item"><span class="star-icon">★</span> Skat</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Gugur</p>
+                    <p><strong>Fakta Menarik:</strong> Aquarius berisi beberapa gugus bintang globular yang terkenal, termasuk M2, salah satu gugus globular terbesar dan paling padat yang diketahui.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Aquarius sering dikaitkan dengan Ganymede, pemuda tampan yang diangkat oleh Zeus untuk menjadi pembawa cangkir para dewa di Olympus.</p>
+                        <p><strong>Posisi:</strong> Aquarius terletak di antara Capricornus di barat dan Pisces di timur.</p>
+                        <p><strong>Objek Menarik:</strong> Selain M2, Aquarius juga berisi Nebula Saturnus (NGC 7009) dan Nebula Helix (NGC 7293), salah satu nebula planet terdekat dengan Bumi.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Zodiak Pisces -->
+            <div class="constellation-card" data-season="zodiac">
+                <h2 class="constellation-title">Pisces</h2>
+                <div class="constellation-image">
+                    <img src="https://tse3.mm.bing.net/th/id/OIP.k348fotMQUGcujGwStwhGwHaE7?pid=Api&P=0&h=180" alt="Rasi Bintang Pisces">
+                </div>
+                <div class="constellation-info">
+                    <p><strong>Nama Lain:</strong> Ikan</p>
+                    <p><strong>Keterangan:</strong> Pisces adalah rasi bintang zodiak yang mewakili dua ikan yang terikat bersama oleh tali. Rasi ini adalah salah satu zodiak terbesar.</p>
+                    
+                    <div class="highlight-box">
+                        <strong>Bintang Utama:</strong>
+                        <div class="stars-list">
+                            <div class="star-item"><span class="star-icon">★</span> Alrescha</div>
+                            <div class="star-item"><span class="star-icon">★</span> Fum al Samakah</div>
+                            <div class="star-item"><span class="star-icon">★</span> Torcularis Septentrionalis</div>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Waktu Terlihat:</strong> Musim Gugur</p>
+                    <p><strong>Fakta Menarik:</strong> Titik vernal equinox (titik Aries) sebenarnya terletak di Pisces karena presesi sumbu Bumi, dan perlahan-lahan bergerak menuju Aquarius.</p>
+                    
+                    <button class="toggle-info">Info Detail <i>▼</i></button>
+                    <div class="more-info">
+                        <p><strong>Mitologi:</strong> Dalam mitologi Yunani, Pisces mewakili Aphrodite dan Eros yang berubah menjadi ikan dan melompat ke sungai Euphrates untuk melarikan diri dari monster Typhon.</p>
+                        <p><strong>Posisi:</strong> Pisces terletak di antara Aquarius di barat dan Aries di timur, sehingga melengkapi siklus zodiak.</p>
+                        <p><strong>Objek Menarik:</strong> Pisces berisi beberapa galaksi yang menarik, termasuk M74, galaksi spiral yang menghadap ke Bumi dan sering digunakan untuk mempelajari struktur spiral.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="buttons" style="margin-top: 30px;">
+            <button class="back-btn" id="back-btn-astronomy">Kembali ke Menu</button>
+        </div>
+        
+        <footer class="astronomy-footer">
+            <p> 2025 Star Math | Dibuat untuk edukasi matematika dan astronomi</p>
+        </footer>
+    </div>
+
+    <!-- History & Tips Container -->
+    <div class="history-container" id="history-container">
+        <div class="history-header">
+            <h1 class="history-title">History & Tips</h1>
+            <p class="history-subtitle">Riwayat Permainan dan Tips Belajar</p>
+        </div>
+        
+        <div class="history-tabs">
+            <button class="history-tab active" data-tab="game-history">Riwayat Permainan</button>
+            <button class="history-tab" data-tab="tips">Tips Belajar</button>
+        </div>
+        
+        <div class="history-content active" id="game-history-content">
+            <div class="game-history-list" id="game-history-list">
+                <!-- Riwayat permainan akan ditampilkan di sini -->
+            </div>
+            <button class="back-btn" id="back-btn-history">Kembali ke Menu</button>
+        </div>
+        
+        <div class="history-content" id="tips-content">
+            <div class="tips-content">
+                <div class="tip-card">
+                    <h3>Tips Matematika</h3>
+                    <p>1. Mulai dari dasar dan latihan rutin setiap hari</p>
+                    <p>2. Pahami konsep, bukan hanya menghafal</p>
+                    <p>3. Gunakan alat bantu visual untuk memahami soal</p>
+                    <p>4. Jangan takut bertanya jika tidak paham</p>
+                </div>
+                
+                <div class="tip-card">
+                    <h3>Tips Astronomi</h3>
+                    <p>1. Cari lokasi gelap tanpa polusi cahaya</p>
+                    <p>2. Gunakan aplikasi peta bintang untuk membantu</p>
+                    <p>3. Mulai dari rasi bintang yang mudah dikenali</p>
+                    <p>4. Sabar dan nikmati proses mengamati langit</p>
+                </div>
+                
+                <div class="tip-card">
+                    <h3>Tips Bermain Game</h3>
+                    <p>1. Fokus pada soal dan baca dengan teliti</p>
+                    <p>2. Gunakan strategi mental untuk memecahkan soal</p>
+                    <p>3. Hafalkan fakta dasar matematika</p>
+                    <p>4. Perhatikan waktu dan jangan terburu-buru</p>
+                </div>
+            </div>
+            <button class="back-btn" id="back-btn-tips">Kembali ke Menu</button>
+        </div>
+    </div>
+
+    <!-- Modal hasil game -->
+    <div class="result-modal" id="result-modal">
+        <div class="result-modal-content">
+            <div class="result-icon" id="result-icon">✓</div>
+            <div class="result-text" id="result-text">Selamat! Kamu Berhasil!</div>
+            <div class="result-subtext" id="result-subtext">Tim Biru Menang!</div>
+            <button class="continue-btn" id="continue-btn" style="display: none;">Level Berikutnya</button>
+            <button class="try-again-btn" id="try-again-btn" style="display: none;">Coba Lagi</button>
+        </div>
+    </div>
+
+    <div class="level-modal" id="level-modal">
+        <div class="level-modal-content">
+            <h2>Pilih Level</h2>
+            <div class="level-list" id="level-list">
+                <!-- Level items will be generated here -->
+            </div>
+            <button class="close-modal" id="close-modal">Tutup</button>
+        </div>
+    </div>
+
+    <!-- Overlay pause -->
+    <div class="pause-overlay" id="pause-overlay">
+        <div class="pause-message">
+            <h2>Game Dijeda</h2>
+            <p>Permainan sedang dijeda. Klik tombol "Lanjutkan" untuk melanjutkan permainan.</p>
+            <button class="continue-btn" id="resume-btn">Lanjutkan</button>
+        </div>
+    </div>
+
+    <!-- Efek damage -->
+    <div class="damage-effect" id="damage-effect"></div>
+
+    <!-- MUSIK BACKGROUND UNTUK GAME -->
+    <audio id="background-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        Browser tidak mendukung audio.
+    </audio>
+
+    <script>
+        // ==================== 
+        // VARIABEL MUSIK BACKGROUND
+        // ====================
+
+        // Variabel audio
+        let backgroundMusic = document.getElementById('background-music');
+        let musicToggle = document.getElementById('music-toggle');
+
+        // Status musik
+        let musicEnabled = true;
+        let musicStarted = false;
+
+        // Atur volume
+        backgroundMusic.volume = 0.3;
+
+        // ====================
+        // FUNGSI MUSIK BACKGROUND
+        // ====================
+
+        // FUNGSI MAINkan MUSIK BACKGROUND
+        function playBackgroundMusic() {
+            if (musicEnabled && !musicStarted) {
+                console.log("🎵 Memulai musik background...");
+                backgroundMusic.play().then(() => {
+                    console.log("✅ Musik background berhasil dimainkan");
+                    musicStarted = true;
+                }).catch(error => {
+                    console.log("❌ Musik butuh interaksi user: ", error);
+                });
+            }
+        }
+
+        // TOGGLE MUSIK BACKGROUND
+        function toggleMusic() {
+            musicEnabled = !musicEnabled;
+            if (musicEnabled) {
+                backgroundMusic.play();
+                musicToggle.textContent = "🎵 Musik";
+                musicToggle.classList.remove('muted');
+                console.log("🔊 Musik dihidupkan");
+            } else {
+                backgroundMusic.pause();
+                musicToggle.textContent = "🔇 Musik";
+                musicToggle.classList.add('muted');
+                console.log("🔇 Musik dimatikan");
+            }
+        }
+
+        // Variabel game
+        let currentLevel = 1;
+        let currentQuestion = 0;
+        let scoreTeam1 = 0;
+        let scoreTeam2 = 0;
+        let flagPosition = 50; // Posisi bendera (50% = tengah)
+        const questionsPerLevel = 10;
+        const totalLevels = 10;
+        const winThreshold = 70; // Persentase untuk menang
+        let completedLevels = [1]; // Level 1 selalu terbuka
+        let gameCompleted = false; // Status apakah game selesai (menang/kalah)
+        let playerWon = false; // Status apakah pemain menang
+        let selectedAvatar = ''; // Avatar yang dipilih pemain
+        
+        // Variabel timer
+        let timerInterval;
+        let timeLeft;
+        let timerActive = false;
+        let isPaused = false; // Status apakah game sedang dijeda
+        
+        // Variabel baru untuk jeda
+        let countdownInterval;
+        let countdownTime = 10; // 10 detik jeda
+        
+        // Elemen DOM
+        const introScreen = document.getElementById('intro-screen');
+        const avatarSelection = document.getElementById('avatar-selection');
+        const gameContainer = document.getElementById('game-container');
+        const astronomyContainer = document.getElementById('astronomy-container');
+        const historyContainer = document.getElementById('history-container');
+        const mathGameBtn = document.getElementById('math-game-btn');
+        const astronomyBtn = document.getElementById('astronomy-btn');
+        const historyBtn = document.getElementById('history-btn');
+        const backBtnGame = document.getElementById('back-btn-game');
+        const backBtnAstronomy = document.getElementById('back-btn-astronomy');
+        const backBtnHistory = document.getElementById('back-btn-history');
+        const backBtnAvatar = document.getElementById('back-btn-avatar');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const avatarGrid = document.getElementById('avatar-grid');
+        const playerAvatar = document.getElementById('player-avatar');
+        
+        // Elemen game
+        const questionText = document.getElementById('question-text');
+        const answerInput = document.getElementById('answer-input');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextLevelBtn = document.getElementById('next-level-btn'); // TOMBOL LEVEL BERIKUTNYA YANG DIPERBAIKI
+        const resetBtn = document.getElementById('reset-btn');
+        const resultText = document.getElementById('result');
+        const scoreTeam1Element = document.getElementById('score-team-1');
+        const scoreTeam2Element = document.getElementById('score-team-2');
+        const questionNumberElement = document.getElementById('question-number');
+        const flagElement = document.getElementById('flag');
+        const winMessageElement = document.getElementById('win-message');
+        const levelCompleteElement = document.getElementById('level-complete');
+        const currentLevelElement = document.getElementById('current-level');
+        const questionTypeElement = document.getElementById('question-type');
+        const levelIndicator = document.getElementById('level-indicator');
+        const levelModal = document.getElementById('level-modal');
+        const levelList = document.getElementById('level-list');
+        const closeModal = document.getElementById('close-modal');
+        const damageEffect = document.getElementById('damage-effect');
+        const timerElement = document.getElementById('timer');
+        const ropeElement = document.getElementById('rope');
+        const tugLeft = document.getElementById('tug-left');
+        const tugRight = document.getElementById('tug-right');
+        
+        // Elemen pause
+        const pauseBtn = document.getElementById('pause-btn');
+        const pauseOverlay = document.getElementById('pause-overlay');
+        const resumeBtn = document.getElementById('resume-btn');
+        
+        // Elemen modal hasil
+        const resultModal = document.getElementById('result-modal');
+        const resultIcon = document.getElementById('result-icon');
+        const resultModalText = document.getElementById('result-text');
+        const resultSubtext = document.getElementById('result-subtext');
+        const tryAgainBtn = document.getElementById('try-again-btn');
+        const continueBtn = document.getElementById('continue-btn');
+        
+        // Elemen baru untuk tips dan cara penyelesaian
+        const solutionTips = document.getElementById('solution-tips');
+        const solutionContent = document.getElementById('solution-content');
+        const countdownTimer = document.getElementById('countdown-timer');
+        const countdownElement = document.getElementById('countdown');
+        
+        // Elemen untuk History & Tips
+        const gameHistoryList = document.getElementById('game-history-list');
+        const historyTabs = document.querySelectorAll('.history-tab');
+        const historyContents = document.querySelectorAll('.history-content');
+        
+        // Pertanyaan matematika
+        let questions = generateMathQuestionsForLevel(currentLevel, questionsPerLevel);
+        
+        // Daftar avatar - DIPERBAIKI: Hanya 2 avatar (laki-laki dan perempuan)
+        const avatars = [
+            { id: 'avatar1', name: 'Laki-laki', image: 'https://i.pinimg.com/736x/c8/66/86/c8668617f8db09b36ee2b0fa6dcd7163.jpg' },
+            { id: 'avatar2', name: 'Perempuan', image: 'https://i.pinimg.com/736x/d5/eb/ca/d5ebcaa18e5b8a989b33f74808ec95bb.jpg' }
+        ];
+        
+        // ====================
+        // FITUR BARU: RIWAYAT PERMAINAN
+        // ====================
+        
+        // Array untuk menyimpan riwayat permainan
+        let gameHistory = [];
+        
+        // Fungsi untuk menyimpan riwayat permainan
+        function saveGameHistory() {
+            const gameData = {
+                timestamp: new Date().toLocaleString(),
+                level: currentLevel,
+                question: currentQuestion + 1,
+                scoreTeam1: scoreTeam1,
+                scoreTeam2: scoreTeam2,
+                flagPosition: flagPosition,
+                timeLeft: timeLeft,
+                gameState: {
+                    currentLevel: currentLevel,
+                    currentQuestion: currentQuestion,
+                    scoreTeam1: scoreTeam1,
+                    scoreTeam2: scoreTeam2,
+                    flagPosition: flagPosition,
+                    questions: questions,
+                    timeLeft: timeLeft,
+                    selectedAvatar: selectedAvatar
+                }
+            };
+            
+            // Tambahkan ke riwayat
+            gameHistory.push(gameData);
+            
+            // Simpan ke localStorage
+            localStorage.setItem('starMathGameHistory', JSON.stringify(gameHistory));
+            
+            console.log("✅ Riwayat permainan disimpan:", gameData);
+        }
+        
+        // Fungsi untuk memuat riwayat permainan dari localStorage
+        function loadGameHistory() {
+            const savedHistory = localStorage.getItem('starMathGameHistory');
+            if (savedHistory) {
+                gameHistory = JSON.parse(savedHistory);
+                console.log("✅ Riwayat permainan dimuat:", gameHistory);
+            }
+        }
+        
+        // Fungsi untuk menampilkan riwayat permainan
+        function displayGameHistory() {
+            gameHistoryList.innerHTML = '';
+            
+            if (gameHistory.length === 0) {
+                gameHistoryList.innerHTML = '<div class="no-history">Belum ada riwayat permainan. Mulai bermain untuk mencatat riwayat!</div>';
+                return;
+            }
+            
+            // Tampilkan riwayat terbaru di atas
+            gameHistory.reverse().forEach((history, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'game-history-item';
+                
+                const status = history.gameState ? 'Dalam Proses' : 'Selesai';
+                const progress = history.gameState ? 
+                    `Level ${history.level}, Soal ${history.question}/${questionsPerLevel}` : 
+                    `Level ${history.level} Selesai`;
+                
+                historyItem.innerHTML = `
+                    <div class="game-history-info">
+                        <div class="game-history-title">Permainan ${gameHistory.length - index}</div>
+                        <div class="game-history-details">
+                            ${history.timestamp} | ${progress} | Skor: ${history.scoreTeam1}-${history.scoreTeam2}
+                        </div>
+                    </div>
+                    ${history.gameState ? 
+                        `<button class="continue-game-btn" data-index="${gameHistory.length - 1 - index}">Lanjutkan</button>` : 
+                        ''}
+                `;
+                
+                gameHistoryList.appendChild(historyItem);
+            });
+            
+            // Tambahkan event listener untuk tombol lanjutkan
+            document.querySelectorAll('.continue-game-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const historyIndex = parseInt(this.getAttribute('data-index'));
+                    continueGameFromHistory(historyIndex);
+                });
+            });
+            
+            // Kembalikan urutan asli
+            gameHistory.reverse();
+        }
+        
+        // Fungsi untuk melanjutkan permainan dari riwayat
+        function continueGameFromHistory(historyIndex) {
+            if (historyIndex >= 0 && historyIndex < gameHistory.length) {
+                const savedGame = gameHistory[historyIndex].gameState;
+                
+                if (savedGame) {
+                    // Muat status game yang disimpan
+                    currentLevel = savedGame.currentLevel;
+                    currentQuestion = savedGame.currentQuestion;
+                    scoreTeam1 = savedGame.scoreTeam1;
+                    scoreTeam2 = savedGame.scoreTeam2;
+                    flagPosition = savedGame.flagPosition;
+                    questions = savedGame.questions;
+                    timeLeft = savedGame.timeLeft;
+                    selectedAvatar = savedGame.selectedAvatar;
+                    
+                    // Update tampilan
+                    currentLevelElement.textContent = currentLevel;
+                    levelIndicator.textContent = `Level ${currentLevel}`;
+                    scoreTeam1Element.textContent = scoreTeam1;
+                    scoreTeam2Element.textContent = scoreTeam2;
+                    questionNumberElement.textContent = `${currentQuestion + 1}/${questionsPerLevel}`;
+                    updateFlagPosition();
+                    
+                    // Tampilkan pertanyaan saat ini
+                    questionText.textContent = questions[currentQuestion].question;
+                    
+                    // Sembunyikan history container dan tampilkan game container
+                    historyContainer.style.display = 'none';
+                    gameContainer.style.display = 'block';
+                    
+                    // Update avatar pemain
+                    playerAvatar.style.backgroundImage = `url('${selectedAvatar}')`;
+                    
+                    // Reset input dan hasil
+                    answerInput.value = '';
+                    resultText.textContent = '';
+                    
+                    // Aktifkan tombol dan input
+                    answerInput.disabled = false;
+                    submitBtn.disabled = false;
+                    
+                    // Sembunyikan tips
+                    solutionTips.style.display = 'none';
+                    countdownTimer.style.display = 'none';
+                    
+                    // Mulai timer
+                    startTimer();
+                    
+                    // Fokus ke input jawaban
+                    answerInput.focus();
+                    
+                    console.log("✅ Permainan dilanjutkan dari riwayat:", savedGame);
+                }
+            }
+        }
+        
+        // ====================
+        // EVENT LISTENERS MUSIK
+        // ====================
+
+        // Tombol kontrol musik
+        musicToggle.addEventListener('click', toggleMusic);
+
+        // Mulai musik saat user pertama kali klik di mana saja
+        document.addEventListener('click', function startMusicOnFirstClick() {
+            console.log("🎵 User klik pertama, mulai musik...");
+            playBackgroundMusic();
+            // Hapus listener setelah pertama kali
+            document.removeEventListener('click', startMusicOnFirstClick);
+        });
+
+        // Juga mulai musik saat game dimulai
+        mathGameBtn.addEventListener('click', function() {
+            setTimeout(playBackgroundMusic, 1000);
+        });
+
+        // Event listeners untuk navigasi
+        mathGameBtn.addEventListener('click', () => {
+            introScreen.style.display = 'none';
+            avatarSelection.style.display = 'block';
+            generateAvatarGrid();
+        });
+        
+        astronomyBtn.addEventListener('click', () => {
+            introScreen.style.display = 'none';
+            astronomyContainer.style.display = 'block';
+            initAstronomyPage();
+        });
+
+        historyBtn.addEventListener('click', () => {
+            introScreen.style.display = 'none';
+            historyContainer.style.display = 'block';
+            loadGameHistory();
+            displayGameHistory();
+        });
+        
+        backBtnGame.addEventListener('click', () => {
+            gameContainer.style.display = 'none';
+            introScreen.style.display = 'block';
+            stopTimer();
+        });
+        
+        backBtnAstronomy.addEventListener('click', () => {
+            astronomyContainer.style.display = 'none';
+            introScreen.style.display = 'block';
+        });
+        
+        backBtnHistory.addEventListener('click', () => {
+            historyContainer.style.display = 'none';
+            introScreen.style.display = 'block';
+        });
+        
+        backBtnAvatar.addEventListener('click', () => {
+            avatarSelection.style.display = 'none';
+            introScreen.style.display = 'block';
+        });
+        
+        startGameBtn.addEventListener('click', () => {
+            if (selectedAvatar) {
+                avatarSelection.style.display = 'none';
+                gameContainer.style.display = 'block';
+                startNewLevel();
+            } else {
+                alert('Pilih avatar terlebih dahulu!');
+            }
+        });
+        
+        // Event listeners untuk game
+        submitBtn.addEventListener('click', checkAnswer);
+        nextBtn.addEventListener('click', nextQuestion);
+        nextLevelBtn.addEventListener('click', nextLevel); // TOMBOL LEVEL BERIKUTNYA YANG DIPERBAIKI
+        resetBtn.addEventListener('click', resetGame);
+        levelIndicator.addEventListener('click', showLevelModal);
+        closeModal.addEventListener('click', hideLevelModal);
+        tryAgainBtn.addEventListener('click', tryAgain);
+        continueBtn.addEventListener('click', continueToNextLevel);
+        
+        // Event listeners untuk pause
+        pauseBtn.addEventListener('click', togglePause);
+        resumeBtn.addEventListener('click', togglePause);
+        
+        answerInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+        
+        // Event listener untuk auto-pause saat berpindah tab
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && timerActive && !isPaused) {
+                // Jika tab tidak terlihat dan game sedang berjalan, pause otomatis
+                togglePause();
+            }
+        });
+        
+        // Event listeners untuk tab History & Tips
+        historyTabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Hapus kelas aktif dari semua tab
+                historyTabs.forEach(t => t.classList.remove('active'));
+                // Tambahkan kelas aktif ke tab yang diklik
+                this.classList.add('active');
+                
+                // Sembunyikan semua konten
+                historyContents.forEach(content => content.classList.remove('active'));
+                
+                // Tampilkan konten yang sesuai
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(`${tabId}-content`).classList.add('active');
+            });
+        });
+        
+        // PERBAIKAN: Event listener untuk tombol "Kembali ke Menu" di tab Tips
+        document.getElementById('back-btn-tips').addEventListener('click', () => {
+            historyContainer.style.display = 'none';
+            introScreen.style.display = 'block';
+        });
+        
+        // Fungsi untuk inisialisasi halaman astronomi
+        function initAstronomyPage() {
+            // Filter berdasarkan musim
+            const filterButtons = document.querySelectorAll('.controls .btn');
+            const constellationCards = document.querySelectorAll('.constellation-card');
+            
+            filterButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // Hapus kelas aktif dari semua tombol
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    // Tambahkan kelas aktif ke tombol yang diklik
+                    this.classList.add('active');
+                    
+                    const season = this.getAttribute('data-season');
+                    
+                    // Tampilkan atau sembunyikan kartu berdasarkan musim
+                    constellationCards.forEach(card => {
+                        if (season === 'all' || card.getAttribute('data-season') === season) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+            
+            // Toggle info detail
+            const toggleButtons = document.querySelectorAll('.toggle-info');
+            toggleButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const moreInfo = this.nextElementSibling;
+                    moreInfo.classList.toggle('active');
+                    this.classList.toggle('active');
+                });
+            });
+        }
+        
+        // Fungsi untuk menghasilkan grid avatar
+        function generateAvatarGrid() {
+            avatarGrid.innerHTML = '';
+            
+            avatars.forEach(avatar => {
+                const avatarOption = document.createElement('div');
+                avatarOption.className = 'avatar-option';
+                avatarOption.dataset.id = avatar.id;
+                
+                avatarOption.innerHTML = `
+                    <div class="avatar-image" style="background-image: url('${avatar.image}')"></div>
+                    <div class="avatar-name">${avatar.name}</div>
+                `;
+                
+                avatarOption.addEventListener('click', () => selectAvatar(avatar.id, avatar.image));
+                avatarGrid.appendChild(avatarOption);
+            });
+        }
+        
+        // Fungsi untuk memilih avatar
+        function selectAvatar(avatarId, avatarImage) {
+            // Hapus seleksi sebelumnya
+            document.querySelectorAll('.avatar-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Tandai avatar yang dipilih
+            const selectedOption = document.querySelector(`.avatar-option[data-id="${avatarId}"]`);
+            selectedOption.classList.add('selected');
+            
+            // Simpan avatar yang dipilih
+            selectedAvatar = avatarImage;
+            
+            // Update avatar pemain di game
+            playerAvatar.style.backgroundImage = `url('${avatarImage}')`;
+        }
+        
+        // Fungsi untuk memulai timer
+        function startTimer() {
+            // Timer 1 menit untuk semua level
+            timeLeft = 60; // 1 menit = 60 detik
+            
+            updateTimerDisplay();
+            timerActive = true;
+            
+            // Hapus interval sebelumnya jika ada
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            
+            // Mulai interval timer baru
+            timerInterval = setInterval(() => {
+                if (timeLeft > 0 && !isPaused) {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    
+                    // Efek visual saat waktu hampir habis
+                    if (timeLeft <= 15) {
+                        timerElement.classList.add('danger');
+                    } else if (timeLeft <= 30) {
+                        timerElement.classList.add('warning');
+                    }
+                } else if (timeLeft <= 0 && !isPaused) {
+                    // Waktu habis
+                    clearInterval(timerInterval);
+                    timerActive = false;
+                    timeOut();
+                }
+            }, 1000);
+        }
+        
+        // Fungsi untuk menghentikan timer
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            timerActive = false;
+        }
+        
+        // Fungsi untuk memperbarui tampilan timer
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // Fungsi untuk toggle pause
+        function togglePause() {
+            isPaused = !isPaused;
+            
+            if (isPaused) {
+                // Game dijeda
+                pauseOverlay.style.display = 'flex';
+                pauseBtn.textContent = 'Lanjutkan';
+                pauseBtn.style.backgroundColor = '#2ecc71';
+                
+                // Nonaktifkan input dan tombol
+                answerInput.disabled = true;
+                submitBtn.disabled = true;
+                
+                // Simpan riwayat saat dijeda
+                saveGameHistory();
+            } else {
+                // Game dilanjutkan
+                pauseOverlay.style.display = 'none';
+                pauseBtn.textContent = 'Jeda';
+                pauseBtn.style.backgroundColor = '#f39c12';
+                
+                // Aktifkan input dan tombol
+                answerInput.disabled = false;
+                submitBtn.disabled = false;
+                
+                // Fokus ke input jawaban
+                answerInput.focus();
+            }
+        }
+        
+        // Fungsi ketika waktu habis
+        function timeOut() {
+            // Hentikan timer
+            stopTimer();
+            
+            // Beri point ke Tim Merah (lawan)
+            scoreTeam2++;
+            flagPosition += 5; // Bendera bergerak ke KANAN (Tim Merah menang)
+            
+            // Update tampilan
+            updateScore();
+            updateFlagPosition();
+            
+            // Tampilkan pesan waktu habis
+            resultText.textContent = 'Waktu habis! Tim Merah mendapat point!';
+            resultText.className = 'result incorrect';
+            
+            // Tampilkan tips untuk menjawab lebih cepat
+            showTimeOutTips();
+            
+            // Animasi tarik tambang untuk Tim Merah
+            animateTugOfWar('team-2');
+            
+            // Nonaktifkan tombol
+            submitBtn.disabled = true;
+            answerInput.disabled = true;
+            
+            // Simpan riwayat
+            saveGameHistory();
+            
+            // Mulai countdown jeda 10 detik
+            startCountdown();
+            
+            // Periksa apakah ada pemenang
+            checkWinner();
+        }
+        
+        // FUNGSI BARU: Memulai countdown jeda 10 detik
+        function startCountdown() {
+            countdownTime = 10;
+            countdownElement.textContent = countdownTime;
+            countdownTimer.style.display = 'block';
+            
+            // Hapus interval sebelumnya jika ada
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+            
+            // Mulai interval countdown baru
+            countdownInterval = setInterval(() => {
+                countdownTime--;
+                countdownElement.textContent = countdownTime;
+                
+                if (countdownTime <= 0) {
+                    // Hentikan countdown
+                    clearInterval(countdownInterval);
+                    countdownTimer.style.display = 'none';
+                    
+                    // Lanjut ke pertanyaan berikutnya jika game belum selesai
+                    if (!gameCompleted) {
+                        nextQuestion();
+                    }
+                }
+            }, 1000);
+        }
+        
+        // Fungsi untuk menampilkan modal level
+        function showLevelModal() {
+            generateLevelList();
+            levelModal.style.display = 'flex';
+        }
+        
+        // Fungsi untuk menyembunyikan modal level
+        function hideLevelModal() {
+            levelModal.style.display = 'none';
+        }
+        
+        // Fungsi untuk menghasilkan daftar level
+        function generateLevelList() {
+            levelList.innerHTML = '';
+            
+            for (let i = 1; i <= totalLevels; i++) {
+                const levelItem = document.createElement('div');
+                levelItem.className = 'level-item';
+                levelItem.textContent = i;
+                
+                if (i === currentLevel) {
+                    levelItem.classList.add('current');
+                }
+                
+                if (completedLevels.includes(i)) {
+                    levelItem.classList.add('completed');
+                }
+                
+                if (completedLevels.includes(i) || completedLevels.includes(i-1)) {
+                    levelItem.addEventListener('click', () => selectLevel(i));
+                } else {
+                    levelItem.style.opacity = '0.5';
+                    levelItem.style.cursor = 'not-allowed';
+                }
+                
+                levelList.appendChild(levelItem);
+            }
+        }
+        
+        // Fungsi untuk memilih level
+        function selectLevel(level) {
+            currentLevel = level;
+            currentLevelElement.textContent = currentLevel;
+            levelIndicator.textContent = `Level ${currentLevel}`;
+            hideLevelModal();
+            startNewLevel();
+        }
+        
+        // Fungsi untuk menghasilkan pertanyaan matematika berdasarkan level
+        function generateMathQuestionsForLevel(level, count) {
+            const questions = [];
+            let operations;
+            
+            // Tentukan jenis operasi berdasarkan level
+            if (level <= 3) {
+                // Level 1-3: Penjumlahan dan pengurangan
+                operations = ['+', '-'];
+                questionTypeElement.textContent = "Penjumlahan & Pengurangan";
+            } else if (level <= 6) {
+                // Level 4-6: Perkalian dan pembagian
+                operations = ['×', '÷'];
+                questionTypeElement.textContent = "Perkalian & Pembagian";
+            } else {
+                // Level 7-10: Campuran dengan prioritas operasi
+                operations = ['+', '-', '×', '÷', 'mixed'];
+                questionTypeElement.textContent = "Campuran (Prioritas Operasi)";
+            }
+            
+            for (let i = 0; i < count; i++) {
+                let operation = operations[Math.floor(Math.random() * operations.length)];
+                let num1, num2, num3, answer, question;
+                
+                switch(operation) {
+                    case '+':
+                        // Penjumlahan untuk level 1-3 (hasil 1-50)
+                        if (level <= 3) {
+                            num1 = Math.floor(Math.random() * 25) + 1;
+                            num2 = Math.floor(Math.random() * 25) + 1;
+                            answer = num1 + num2;
+                            // Pastikan hasil tidak lebih dari 50
+                            while (answer > 50) {
+                                num1 = Math.floor(Math.random() * 25) + 1;
+                                num2 = Math.floor(Math.random() * 25) + 1;
+                                answer = num1 + num2;
+                            }
+                            question = `${num1} + ${num2} = ?`;
+                        }
+                        break;
+                    case '-':
+                        // Pengurangan untuk level 1-3 (hasil 1-50)
+                        if (level <= 3) {
+                            num1 = Math.floor(Math.random() * 40) + 10;
+                            num2 = Math.floor(Math.random() * (num1 - 1)) + 1;
+                            answer = num1 - num2;
+                            // Pastikan hasil tidak lebih dari 50
+                            while (answer > 50) {
+                                num1 = Math.floor(Math.random() * 40) + 10;
+                                num2 = Math.floor(Math.random() * (num1 - 1)) + 1;
+                                answer = num1 - num2;
+                            }
+                            question = `${num1} - ${num2} = ?`;
+                        }
+                        break;
+                    case '×':
+                        // Perkalian untuk level 4-6 (hasil 1-50)
+                        if (level <= 6) {
+                            num1 = Math.floor(Math.random() * 8) + 2;
+                            num2 = Math.floor(Math.random() * 8) + 2;
+                            answer = num1 * num2;
+                            // Pastikan hasil tidak lebih dari 50
+                            while (answer > 50) {
+                                num1 = Math.floor(Math.random() * 8) + 2;
+                                num2 = Math.floor(Math.random() * 8) + 2;
+                                answer = num1 * num2;
+                            }
+                            question = `${num1} × ${num2} = ?`;
+                        }
+                        break;
+                    case '÷':
+                        // Pembagian untuk level 4-6 (hasil 1-50)
+                        if (level <= 6) {
+                            num2 = Math.floor(Math.random() * 8) + 2;
+                            answer = Math.floor(Math.random() * 8) + 2;
+                            num1 = num2 * answer;
+                            // Pastikan hasil tidak lebih dari 50
+                            while (num1 > 50) {
+                                num2 = Math.floor(Math.random() * 8) + 2;
+                                answer = Math.floor(Math.random() * 8) + 2;
+                                num1 = num2 * answer;
+                            }
+                            question = `${num1} ÷ ${num2} = ?`;
+                        }
+                        break;
+                    case 'mixed':
+                        // Soal campuran untuk level 7-10 (hasil 1-100)
+                        if (level >= 7) {
+                            // Pilih jenis soal campuran secara acak
+                            const mixedType = Math.floor(Math.random() * 4);
+                            
+                            switch(mixedType) {
+                                case 0: // a + b × c
+                                    num1 = Math.floor(Math.random() * 20) + 1;
+                                    num2 = Math.floor(Math.random() * 10) + 1;
+                                    num3 = Math.floor(Math.random() * 10) + 1;
+                                    answer = num1 + num2 * num3;
+                                    // Pastikan hasil tidak lebih dari 100
+                                    while (answer > 100) {
+                                        num1 = Math.floor(Math.random() * 20) + 1;
+                                        num2 = Math.floor(Math.random() * 10) + 1;
+                                        num3 = Math.floor(Math.random() * 10) + 1;
+                                        answer = num1 + num2 * num3;
+                                    }
+                                    question = `${num1} + ${num2} × ${num3} = ?`;
+                                    break;
+                                case 1: // a - b ÷ c
+                                    num1 = Math.floor(Math.random() * 80) + 20;
+                                    num2 = Math.floor(Math.random() * 20) + 10;
+                                    num3 = Math.floor(Math.random() * 5) + 2;
+                                    answer = num1 - Math.floor(num2 / num3);
+                                    // Pastikan hasil tidak lebih dari 100
+                                    while (answer > 100) {
+                                        num1 = Math.floor(Math.random() * 80) + 20;
+                                        num2 = Math.floor(Math.random() * 20) + 10;
+                                        num3 = Math.floor(Math.random() * 5) + 2;
+                                        answer = num1 - Math.floor(num2 / num3);
+                                    }
+                                    question = `${num1} - ${num2} ÷ ${num3} = ?`;
+                                    break;
+                                case 2: // (a + b) × c
+                                    num1 = Math.floor(Math.random() * 15) + 1;
+                                    num2 = Math.floor(Math.random() * 15) + 1;
+                                    num3 = Math.floor(Math.random() * 6) + 2;
+                                    answer = (num1 + num2) * num3;
+                                    // Pastikan hasil tidak lebih dari 100
+                                    while (answer > 100) {
+                                        num1 = Math.floor(Math.random() * 15) + 1;
+                                        num2 = Math.floor(Math.random() * 15) + 1;
+                                        num3 = Math.floor(Math.random() * 6) + 2;
+                                        answer = (num1 + num2) * num3;
+                                    }
+                                    question = `(${num1} + ${num2}) × ${num3} = ?`;
+                                    break;
+                                case 3: // a ÷ (b - c)
+                                    num1 = Math.floor(Math.random() * 80) + 20;
+                                    num2 = Math.floor(Math.random() * 15) + 10;
+                                    num3 = Math.floor(Math.random() * 5) + 1;
+                                    answer = Math.floor(num1 / (num2 - num3));
+                                    // Pastikan hasil tidak lebih dari 100
+                                    while (answer > 100) {
+                                        num1 = Math.floor(Math.random() * 80) + 20;
+                                        num2 = Math.floor(Math.random() * 15) + 10;
+                                        num3 = Math.floor(Math.random() * 5) + 1;
+                                        answer = Math.floor(num1 / (num2 - num3));
+                                    }
+                                    question = `${num1} ÷ (${num2} - ${num3}) = ?`;
+                                    break;
+                            }
+                        }
+                        break;
+                }
+                
+                // Jika operasi bukan mixed dan level >= 7, buat soal campuran sederhana (hasil 1-100)
+                if (level >= 7 && operation !== 'mixed') {
+                    const mixedType = Math.floor(Math.random() * 2);
+                    
+                    if (mixedType === 0) {
+                        // a + b × c
+                        num1 = Math.floor(Math.random() * 20) + 1;
+                        num2 = Math.floor(Math.random() * 10) + 1;
+                        num3 = Math.floor(Math.random() * 10) + 1;
+                        answer = num1 + num2 * num3;
+                        // Pastikan hasil tidak lebih dari 100
+                        while (answer > 100) {
+                            num1 = Math.floor(Math.random() * 20) + 1;
+                            num2 = Math.floor(Math.random() * 10) + 1;
+                            num3 = Math.floor(Math.random() * 10) + 1;
+                            answer = num1 + num2 * num3;
+                        }
+                        question = `${num1} + ${num2} × ${num3} = ?`;
+                    } else {
+                        // (a + b) × c
+                        num1 = Math.floor(Math.random() * 15) + 1;
+                        num2 = Math.floor(Math.random() * 15) + 1;
+                        num3 = Math.floor(Math.random() * 6) + 2;
+                        answer = (num1 + num2) * num3;
+                        // Pastikan hasil tidak lebih dari 100
+                        while (answer > 100) {
+                            num1 = Math.floor(Math.random() * 15) + 1;
+                            num2 = Math.floor(Math.random() * 15) + 1;
+                            num3 = Math.floor(Math.random() * 6) + 2;
+                            answer = (num1 + num2) * num3;
+                        }
+                        question = `(${num1} + ${num2}) × ${num3} = ?`;
+                    }
+                }
+                
+                questions.push({
+                    question: question,
+                    answer: answer
+                });
+            }
+            
+            return questions;
+        }
+        
+        // Fungsi untuk memeriksa jawaban
+        function checkAnswer() {
+            if (answerInput.value === '') {
+                resultText.textContent = 'Masukkan jawaban terlebih dahulu!';
+                resultText.className = 'result incorrect';
+                return;
+            }
+            
+            const userAnswer = parseInt(answerInput.value);
+            const correctAnswer = questions[currentQuestion].answer;
+            
+            // Hentikan timer segera setelah jawaban diberikan
+            stopTimer();
+            
+            if (userAnswer === correctAnswer) {
+                resultText.textContent = 'Benar! Tim Biru menarik tambang!';
+                resultText.className = 'result correct';
+                scoreTeam1++;
+                flagPosition -= 5; // Bendera bergerak ke KIRI (Tim Biru menang)
+                
+                // Efek visual untuk jawaban benar
+                showCorrectEffect();
+                
+                // Animasi tarik tambang untuk Tim Biru
+                animateTugOfWar('team-1');
+                
+                // Sembunyikan tips jika ada
+                solutionTips.style.display = 'none';
+                
+                // Simpan riwayat
+                saveGameHistory();
+                
+                // Lanjut ke pertanyaan berikutnya setelah 1.5 detik
+                setTimeout(() => {
+                    if (!gameCompleted) {
+                        nextQuestion();
+                    }
+                }, 1500);
+            } else {
+                resultText.textContent = `Salah! Jawaban yang benar: ${correctAnswer}. Tim Merah menarik tambang!`;
+                resultText.className = 'result incorrect';
+                scoreTeam2++;
+                flagPosition += 5; // Bendera bergerak ke KANAN (Tim Merah menang)
+                
+                // Tampilkan cara penyelesaian
+                showSolution(questions[currentQuestion].question, correctAnswer);
+                
+                // Efek visual untuk jawaban salah (seperti tertembak di FPS)
+                showDamageEffect();
+                
+                // Animasi tarik tambang untuk Tim Merah
+                animateTugOfWar('team-2');
+                
+                // Simpan riwayat
+                saveGameHistory();
+                
+                // Mulai countdown jeda 10 detik
+                startCountdown();
+            }
+            
+            // Update skor dan posisi bendera
+            updateScore();
+            updateFlagPosition();
+            
+            // Nonaktifkan tombol
+            submitBtn.disabled = true;
+            answerInput.disabled = true;
+            
+            // Periksa apakah ada pemenang
+            checkWinner();
+        }
+        
+        // FUNGSI BARU: Menampilkan cara penyelesaian soal
+        function showSolution(question, correctAnswer) {
+            // Tampilkan elemen tips
+            solutionTips.style.display = 'block';
+            
+            // Analisis pertanyaan untuk memberikan penjelasan yang sesuai
+            let solutionHTML = '';
+            
+            if (question.includes('+') && !question.includes('×') && !question.includes('÷')) {
+                // Penjumlahan sederhana
+                const parts = question.split('+');
+                const num1 = parseInt(parts[0]);
+                const num2 = parseInt(parts[1].split('=')[0]);
+                
+                solutionHTML = `
+                    <p><strong>Cara Penyelesaian:</strong></p>
+                    <ol class="solution-steps">
+                        <li>Soal: ${num1} + ${num2}</li>
+                        <li>Jumlahkan angka pertama dan kedua: ${num1} + ${num2}</li>
+                        <li>Hasil: ${num1 + num2}</li>
+                    </ol>
+                    <div class="math-tips">
+                        <strong>Tips:</strong> Untuk penjumlahan, pastikan kamu menjumlahkan semua angka dengan benar. 
+                        Jika angka besar, coba pecah menjadi bagian yang lebih kecil.
+                    </div>
+                `;
+            } else if (question.includes('-') && !question.includes('×') && !question.includes('÷')) {
+                // Pengurangan sederhana
+                const parts = question.split('-');
+                const num1 = parseInt(parts[0]);
+                const num2 = parseInt(parts[1].split('=')[0]);
+                
+                solutionHTML = `
+                    <p><strong>Cara Penyelesaian:</strong></p>
+                    <ol class="solution-steps">
+                        <li>Soal: ${num1} - ${num2}</li>
+                        <li>Kurangi angka pertama dengan angka kedua: ${num1} - ${num2}</li>
+                        <li>Hasil: ${num1 - num2}</li>
+                    </ol>
+                    <div class="math-tips">
+                        <strong>Tips:</strong> Untuk pengurangan, pastikan angka pertama lebih besar dari angka kedua. 
+                        Jika kesulitan, coba gunakan garis bilangan atau hitung mundur.
+                    </div>
+                `;
+            } else if (question.includes('×')) {
+                // Perkalian
+                const parts = question.split('×');
+                const num1 = parseInt(parts[0]);
+                const num2 = parseInt(parts[1].split('=')[0]);
+                
+                solutionHTML = `
+                    <p><strong>Cara Penyelesaian:</strong></p>
+                    <ol class="solution-steps">
+                        <li>Soal: ${num1} × ${num2}</li>
+                        <li>Kalikan angka pertama dengan angka kedua: ${num1} × ${num2}</li>
+                        <li>Hasil: ${num1 * num2}</li>
+                    </ol>
+                    <div class="math-tips">
+                        <strong>Tips:</strong> Perkalian adalah penjumlahan berulang. ${num1} × ${num2} sama dengan 
+                        menjumlahkan ${num1} sebanyak ${num2} kali. Hafalkan tabel perkalian untuk mempercepat perhitungan.
+                    </div>
+                `;
+            } else if (question.includes('÷')) {
+                // Pembagian
+                const parts = question.split('÷');
+                const num1 = parseInt(parts[0]);
+                const num2 = parseInt(parts[1].split('=')[0]);
+                
+                solutionHTML = `
+                    <p><strong>Cara Penyelesaian:</strong></p>
+                    <ol class="solution-steps">
+                        <li>Soal: ${num1} ÷ ${num2}</li>
+                        <li>Bagi angka pertama dengan angka kedua: ${num1} ÷ ${num2}</li>
+                        <li>Hasil: ${num1 / num2}</li>
+                    </ol>
+                    <div class="math-tips">
+                        <strong>Tips:</strong> Pembagian adalah kebalikan dari perkalian. ${num1} ÷ ${num2} berarti 
+                        mencari angka yang jika dikalikan dengan ${num2} akan menghasilkan ${num1}.
+                    </div>
+                `;
+            } else if (question.includes('(') && question.includes(')')) {
+                // Soal dengan prioritas operasi (tanda kurung)
+                solutionHTML = `
+                    <p><strong>Cara Penyelesaian:</strong></p>
+                    <ol class="solution-steps">
+                        <li>Soal: ${question.replace('?', '')}</li>
+                        <li>Selesaikan operasi dalam kurung terlebih dahulu</li>
+                        <li>Kemudian lakukan perkalian atau pembagian</li>
+                        <li>Terakhir, lakukan penjumlahan atau pengurangan</li>
+                        <li>Hasil: ${correctAnswer}</li>
+                    </ol>
+                    <div class="math-tips">
+                        <strong>Tips:</strong> Ingat urutan operasi matematika: 
+                        1. Tanda kurung, 2. Perkalian dan Pembagian (dari kiri ke kanan), 
+                        3. Penjumlahan dan Pengurangan (dari kiri ke kanan).
+                    </div>
+                `;
+            } else {
+                // Default solution
+                solutionHTML = `
+                    <p><strong>Cara Penyelesaian:</strong></p>
+                    <p>Ikuti urutan operasi matematika dengan benar. Perkalian dan pembagian dilakukan sebelum penjumlahan dan pengurangan.</p>
+                    <div class="math-tips">
+                        <strong>Tips:</strong> Perhatikan baik-baik jenis operasi dalam soal dan urutan pengerjaannya.
+                    </div>
+                `;
+            }
+            
+            solutionContent.innerHTML = solutionHTML;
+        }
+        
+        // FUNGSI BARU: Menampilkan tips ketika waktu habis
+        function showTimeOutTips() {
+            // Tampilkan elemen tips
+            solutionTips.style.display = 'block';
+            
+            const tipsHTML = `
+                <p><strong>Tips Menjawab Lebih Cepat:</strong></p>
+                <ol class="solution-steps">
+                    <li><strong>Fokus pada soal:</strong> Baca soal dengan cepat tapi teliti</li>
+                    <li><strong>Gunakan strategi mental:</strong> Pecah soal menjadi bagian yang lebih kecil</li>
+                    <li><strong>Hafalkan fakta dasar:</strong> Hafalkan penjumlahan, pengurangan, perkalian, dan pembagian dasar</li>
+                    <li><strong>Perhatikan waktu:</strong> Jika soal terlalu sulit, tebak jawaban dan lanjut ke soal berikutnya</li>
+                    <li><strong>Latihan rutin:</strong> Semakin sering berlatih, semakin cepat kamu menjawab</li>
+                </ol>
+                <div class="math-tips">
+                    <strong>Ingat:</strong> Kecepatan datang dengan pengalaman. Terus berlatih dan kamu akan semakin cepat!
+                </div>
+            `;
+            
+            solutionContent.innerHTML = tipsHTML;
+        }
+        
+        // Fungsi untuk animasi tarik tambang yang lebih hidup - DIPERBAIKI
+        function animateTugOfWar(winningTeam) {
+            // Hentikan animasi sebelumnya
+            const team1Players = document.querySelectorAll('.team-1 .team-player');
+            const team2Players = document.querySelectorAll('.team-2 .team-player');
+            
+            team1Players.forEach(player => {
+                player.classList.remove('team-1-pulling', 'player-pulling');
+            });
+            
+            team2Players.forEach(player => {
+                player.classList.remove('team-2-pulling', 'player-pulling');
+            });
+            
+            ropeElement.classList.remove('rope-pull-left', 'rope-pull-right');
+            tugLeft.classList.remove('tug-animation');
+            tugRight.classList.remove('tug-animation');
+            
+            // Mulai animasi untuk tim yang menang
+            if (winningTeam === 'team-1') {
+                // Animasi untuk Tim Biru (menarik ke kiri)
+                team1Players.forEach(player => {
+                    player.classList.add('team-1-pulling', 'player-pulling');
+                });
+                ropeElement.classList.add('rope-pull-left');
+                tugLeft.classList.add('tug-animation');
+            } else {
+                // Animasi untuk Tim Merah (menarik ke kanan)
+                team2Players.forEach(player => {
+                    player.classList.add('team-2-pulling', 'player-pulling');
+                });
+                ropeElement.classList.add('rope-pull-right');
+                tugRight.classList.add('tug-animation');
+            }
+            
+            // Hentikan animasi setelah 0.8 detik
+            setTimeout(() => {
+                team1Players.forEach(player => {
+                    player.classList.remove('team-1-pulling', 'player-pulling');
+                });
+                
+                team2Players.forEach(player => {
+                    player.classList.remove('team-2-pulling', 'player-pulling');
+                });
+                
+                ropeElement.classList.remove('rope-pull-left', 'rope-pull-right');
+                tugLeft.classList.remove('tug-animation');
+                tugRight.classList.remove('tug-animation');
+            }, 800);
+        }
+        
+        // Fungsi untuk pertanyaan berikutnya
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < questionsPerLevel) {
+                // Tampilkan pertanyaan berikutnya
+                questionText.textContent = questions[currentQuestion].question;
+                answerInput.value = '';
+                answerInput.disabled = false;
+                resultText.textContent = '';
+                
+                // Sembunyikan tips
+                solutionTips.style.display = 'none';
+                countdownTimer.style.display = 'none';
+                
+                // Update nomor pertanyaan
+                questionNumberElement.textContent = `${currentQuestion + 1}/${questionsPerLevel}`;
+                
+                // Aktifkan tombol submit
+                submitBtn.disabled = false;
+                
+                // Reset efek visual timer
+                timerElement.classList.remove('warning', 'danger');
+                
+                // Mulai timer baru untuk pertanyaan berikutnya
+                startTimer();
+                
+                // Fokus ke input jawaban
+                answerInput.focus();
+            } else {
+                // Level selesai
+                completeLevel();
+            }
+        }
+        
+        // Fungsi ketika level selesai
+        function completeLevel() {
+            submitBtn.disabled = true;
+            answerInput.disabled = true;
+            stopTimer();
+            
+            // Tandai level sebagai selesai
+            if (!completedLevels.includes(currentLevel)) {
+                completedLevels.push(currentLevel);
+            }
+            
+            // Simpan riwayat tanpa gameState (menandakan level selesai)
+            saveGameHistory();
+            
+            // Pemain menang karena menyelesaikan semua pertanyaan
+            playerWon = true;
+            
+            // Tampilkan tombol Level Berikutnya
+            nextLevelBtn.style.display = 'block';
+            
+            // Tampilkan modal hasil berhasil
+            showResultModal(true);
+            
+            // Periksa apakah semua level sudah selesai
+            checkAllLevelsCompleted();
+        }
+        
+        // Fungsi untuk pindah ke level berikutnya - DIPERBAIKI
+        function nextLevel() {
+            // Hanya izinkan jika pemain menang
+            if (!playerWon) {
+                console.log("Pemain belum menang, tidak bisa lanjut level");
+                return;
+            }
+            
+            // Sembunyikan tombol Level Berikutnya
+            nextLevelBtn.style.display = 'none';
+            
+            levelCompleteElement.style.display = 'none';
+            winMessageElement.style.display = 'none';
+            gameCompleted = false;
+            playerWon = false;
+            
+            // Naik level jika belum mencapai level maksimum
+            if (currentLevel < totalLevels) {
+                currentLevel++;
+                currentLevelElement.textContent = currentLevel;
+                levelIndicator.textContent = `Level ${currentLevel}`;
+                startNewLevel();
+            } else {
+                // Game selesai
+                endGame();
+            }
+        }
+        
+        // Fungsi untuk memulai level baru
+        function startNewLevel() {
+            currentQuestion = 0;
+            scoreTeam1 = 0;
+            scoreTeam2 = 0;
+            flagPosition = 50;
+            playerWon = false;
+            gameCompleted = false;
+            isPaused = false;
+        
+            // Generate pertanyaan baru untuk level ini
+            questions = generateMathQuestionsForLevel(currentLevel, questionsPerLevel);
+            
+            // Reset tampilan
+            questionText.textContent = questions[currentQuestion].question;
+            answerInput.value = '';
+            answerInput.disabled = false;
+            resultText.textContent = '';
+            scoreTeam1Element.textContent = '0';
+            scoreTeam2Element.textContent = '0';
+            questionNumberElement.textContent = `1/${questionsPerLevel}`;
+            flagElement.style.left = '50%';
+            winMessageElement.style.display = 'none';
+            levelCompleteElement.style.display = 'none';
+            pauseOverlay.style.display = 'none';
+            pauseBtn.textContent = 'Jeda';
+            pauseBtn.style.backgroundColor = '#f39c12';
+            
+            // Sembunyikan tombol Level Berikutnya
+            nextLevelBtn.style.display = 'none';
+            
+            // Sembunyikan tips
+            solutionTips.style.display = 'none';
+            countdownTimer.style.display = 'none';
+            
+            // Reset tombol
+            submitBtn.disabled = false;
+            
+            // Mulai musik background
+            playBackgroundMusic();
+            
+            // Mulai timer
+            startTimer();
+            
+            // Fokus ke input jawaban
+            answerInput.focus();
+        }
+        
+        // Fungsi untuk memperbarui skor
+        function updateScore() {
+            scoreTeam1Element.textContent = scoreTeam1;
+            scoreTeam2Element.textContent = scoreTeam2;
+        }
+        
+        // Fungsi untuk memperbarui posisi bendera
+        function updateFlagPosition() {
+            // Batasi posisi bendera antara 25% dan 75%
+            flagPosition = Math.max(25, Math.min(75, flagPosition));
+            
+            // Update posisi bendera
+            flagElement.style.left = `${flagPosition}%`;
+        }
+
+        // Fungsi untuk memeriksa pemenang
+        function checkWinner() {
+            // Tim Biru menang jika bendera mencapai sisi kiri (25%)
+            if (flagPosition <= 25) {
+                gameCompleted = true;
+                playerWon = true; // Pemain menang
+                stopTimer();
+                
+                // Tandai level sebagai selesai
+                if (!completedLevels.includes(currentLevel)) {
+                    completedLevels.push(currentLevel);
+                }
+                
+                // Simpan riwayat tanpa gameState (menandakan level selesai)
+                saveGameHistory();
+                
+                // Tampilkan tombol Level Berikutnya
+                nextLevelBtn.style.display = 'block';
+                
+                // Tampilkan modal hasil berhasil
+                showResultModal(true);
+                
+                // Periksa apakah semua level sudah selesai
+                checkAllLevelsCompleted();
+            } 
+            // Tim Merah menang jika bendera mencapai sisi kanan (75%)
+            else if (flagPosition >= 75) {
+                gameCompleted = true;
+                playerWon = false; // Pemain kalah
+                stopTimer();
+                
+                // Simpan riwayat tanpa gameState (menandakan level selesai)
+                saveGameHistory();
+                
+                // Sembunyikan tombol Level Berikutnya
+                nextLevelBtn.style.display = 'none';
+                
+                // Tampilkan modal hasil gagal
+                showResultModal(false);
+                
+                // Periksa apakah semua level sudah selesai
+                checkAllLevelsCompleted();
+            }
+        }
+        
+        // Fungsi untuk menampilkan modal hasil
+        function showResultModal(isSuccess) {
+            if (isSuccess) {
+                // Tampilan ketika menang
+                resultIcon.textContent = '✓';
+                resultIcon.className = 'result-icon success-icon';
+                resultModalText.textContent = 'Selamat! Kamu Berhasil!';
+                resultSubtext.textContent = 'Tim Biru Menang!';
+                
+                // Tampilkan tombol "Level Berikutnya" hanya jika bukan level terakhir
+                if (currentLevel < totalLevels) {
+                    continueBtn.style.display = 'block';
+                    continueBtn.textContent = 'Level Berikutnya';
+                } else {
+                    // Untuk level terakhir, sembunyikan tombol "Level Berikutnya"
+                    continueBtn.style.display = 'none';
+                }
+                
+                tryAgainBtn.style.display = 'none';
+                
+                // Tampilkan konfeti
+                createConfetti();
+            } else {
+                // Tampilan ketika kalah
+                resultIcon.textContent = '✕';
+                resultIcon.className = 'result-icon fail-icon';
+                resultModalText.textContent = 'Yah! Kamu Gagal!';
+                resultSubtext.textContent = 'Tim Merah Menang!';
+                
+                // Tampilkan tombol "Coba Lagi" dan sembunyikan "Level Berikutnya"
+                tryAgainBtn.style.display = 'block';
+                continueBtn.style.display = 'none';
+            }
+            
+            resultModal.style.display = 'flex';
+        }
+        
+        // Fungsi untuk tombol coba lagi
+        function tryAgain() {
+            resultModal.style.display = 'none';
+            startNewLevel();
+        }
+        
+        // Fungsi untuk tombol level berikutnya
+        function continueToNextLevel() {
+            resultModal.style.display = 'none';
+            nextLevel();
+        }
+        
+        // Fungsi untuk memeriksa apakah semua level sudah selesai
+        function checkAllLevelsCompleted() {
+            // Jika semua level sudah selesai, tampilkan tombol reset
+            if (completedLevels.length === totalLevels) {
+                resetBtn.style.display = 'block';
+            }
+        }
+        
+        // Fungsi untuk mengakhiri game
+        function endGame() {
+            submitBtn.disabled = true;
+            answerInput.disabled = true;
+            stopTimer();
+            
+            // Tampilkan modal hasil akhir
+            showResultModal(playerWon);
+            
+            // Periksa apakah semua level sudah selesai
+            checkAllLevelsCompleted();
+        }
+        
+        // Fungsi untuk mereset game
+        function resetGame() {
+            currentLevel = 1;
+            currentLevelElement.textContent = currentLevel;
+            levelIndicator.textContent = `Level ${currentLevel}`;
+            completedLevels = [1];
+            gameCompleted = false;
+            backgroundMusic.currentTime = 0;
+            playerWon = false;
+            resetBtn.style.display = 'none'; // Sembunyikan tombol reset setelah di klik
+            startNewLevel();
+        }
+        
+        // Fungsi untuk efek damage seperti FPS
+        function showDamageEffect() {
+            // Efek flash merah
+            damageEffect.classList.add('damage-animation');
+            
+            // Efek getar pada container
+            document.querySelector('.container').classList.add('shake-effect');
+            
+            // Efek darah
+            createBloodEffect();
+            
+            // Hapus class animasi setelah selesai
+            setTimeout(() => {
+                damageEffect.classList.remove('damage-animation');
+                document.querySelector('.container').classList.remove('shake-effect');
+            }, 500);
+        }
+        
+        // Fungsi untuk efek jawaban benar
+        function showCorrectEffect() {
+            // Efek hijau pada input
+            answerInput.style.boxShadow = '0 0 20px #2ecc71';
+            setTimeout(() => {
+                answerInput.style.boxShadow = 'none';
+            }, 500);
+        }
+        
+        // Fungsi untuk membuat efek darah
+        function createBloodEffect() {
+            const blood = document.createElement('div');
+            blood.className = 'blood-effect blood-animation';
+            
+            // Posisi acak untuk efek darah
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * window.innerHeight;
+            
+            blood.style.left = `${x}px`;
+            blood.style.top = `${y}px`;
+            
+            document.body.appendChild(blood);
+            
+            // Hapus elemen darah setelah animasi selesai
+            setTimeout(() => {
+                blood.remove();
+            }, 800);
+        }
+        
+        // Fungsi untuk membuat efek konfeti
+        function createConfetti() {
+            const colors = ['#f00', '#0f0', '#00f', '#ff0', '#f0f', '#0ff'];
+            const container = document.querySelector('.container');
+            
+            for (let i = 0; i < 100; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.animation = `confetti ${Math.random() * 3 + 2}s linear forwards`;
+                container.appendChild(confetti);
+                
+                // Hapus confetti setelah animasi selesai
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+        
+        // Muat riwayat saat halaman dimuat
+        window.addEventListener('load', function() {
+            loadGameHistory();
+        });
+    </script>
+</body>
+</html>
